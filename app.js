@@ -247,16 +247,6 @@ async function route() {
 }
 
 /* ================= БАСТЫ БЕТ ================= */
-/* сынып суреттері: логотиптегідей бір қалыңдықтағы сызық */
-const GRADE_ART = {
-  5: '<path d="M150 178V62"/><path d="M150 148Q118 144 112 114Q146 116 150 148Q182 144 188 114Q154 116 150 148"/><path d="M150 112Q118 108 112 78Q146 80 150 112Q182 108 188 78Q154 80 150 112"/><g class="ac"><path d="M150 74Q128 54 150 24Q172 54 150 74Z"/></g>',
-  6: '<path d="M150 88Q108 60 56 72V158Q108 146 150 172Q192 146 244 158V72Q192 60 150 88V172"/><path d="M82 100Q106 96 126 106M218 100Q194 96 174 106"/><g class="ac"><circle cx="150" cy="38" r="15"/></g>',
-  7: '<path d="M150 30Q182 50 218 48Q222 134 150 174Q78 134 82 48Q118 50 150 30Z"/><g class="ac"><path d="M150 72L176 100L150 128L124 100Z"/></g>',
-  8: '<path d="M70 98V166H230V98M56 98H244Q226 58 178 46H122Q74 58 56 98Z"/><path d="M122 46Q150 22 178 46"/><g class="ac"><path d="M130 166V122H170V166"/></g>',
-  9: '<g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M150 -14V84M150 84Q196 112 182 154Q172 182 150 182Q128 182 118 154Q104 112 150 84Z"/><path d="M136 158H164"/></g><g class="ac"><g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M136 -14H164M138 6H162"/><circle cx="150" cy="128" r="8"/></g></g>',
-  10: '<path d="M36 166L116 54L160 118L186 86L264 166Z"/><path d="M92 88L108 100L120 88L138 90"/><g class="ac"><circle cx="216" cy="50" r="19"/></g>',
-  11: '<path d="M226 28Q112 34 104 136Q206 138 226 28ZM80 172Q122 104 184 70"/><g class="ac"><path d="M112 172H214"/></g>'
-};
 const LAND = { g: 9, s: "ad", pk: null, pg: 9 };
 ROUTES[""] = async (main) => {
   await pub();
@@ -264,9 +254,8 @@ ROUTES[""] = async (main) => {
   const PR = promos();
   main.innerHTML = `
   <div class="e">
-  <section id="catalog"><div class="wrap"><h1 class="e-h1">сыныбыңызды <br>таңдаңыз</h1></div>
-    <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><span class="g${g}"><svg viewBox="0 0 300 200" aria-hidden="true">${GRADE_ART[g]}</svg></span><b>${g}-сынып</b></button>`).join("")}</div>
-    <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(() => "<i></i>").join("")}</div>
+  <section id="catalog"><div class="wrap"><h1 class="e-h1">сыныбыңызды таңдаңыз</h1></div>
+    <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><img src="img/s/c${g}.webp" width="640" height="480" alt=""><b>${g}-сынып</b></button>`).join("")}</div>
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
   </section>
 
@@ -347,7 +336,7 @@ function landProd() {
 function landCards() {
   const car = $("#eCar"), cards = $$(".e-card", car);
   const mark = () => {
-    cards.forEach((c, i) => { const on = +c.dataset.g === LAND.g; c.setAttribute("aria-pressed", on); $("#eDots").children[i].classList.toggle("on", on); });
+    cards.forEach(c => c.setAttribute("aria-pressed", +c.dataset.g === LAND.g));
     landList();
   };
   const mid = (c, smooth) => car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
@@ -360,7 +349,7 @@ function landList() {
   const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
   const same = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
   const L = pubLessons(cur), rows = [...L.filter(l => l.f), ...L.filter(l => !l.f)].slice(0, 5);
-  box.innerHTML = `<h3 class="e-gt">${LAND.g}-сынып</h3><div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
+  box.innerHTML = `<div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
     <div class="e-pub">${same.map(p => `<button data-pk="${esc(p.pk || "")}" aria-pressed="${p === cur}">${esc(p.publisher || "Арман-ПВ")}</button>`).join("")}</div>
     <div class="e-two">${coverHtml(cur)}<div><div class="e-ls">${rows.map(l => l.f
       ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>тегін ашу</em></button>`

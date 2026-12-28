@@ -37,23 +37,17 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 
 /* ---------- басты бет ---------- */
 .e{overflow-x:clip}
-.e-h1{font-size:clamp(38px,4.7vw,64px);padding:20px 0 14px}
-.e h2{font-size:clamp(34px,4vw,54px);margin-bottom:30px}
+.e-h1{font-size:clamp(23px,3.4vw,44px);font-weight:700;padding:18px 0 14px}
+.e h2{font-size:clamp(25px,3vw,40px);font-weight:700;margin-bottom:24px}
 .e-sec{padding-top:clamp(72px,8vw,110px)}
-.e-car{position:relative;display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:16px calc(50vw - 170px)}
+.e-car{position:relative;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px calc(50vw - 130px) 30px}
 .e-car::-webkit-scrollbar{display:none}
-.e-card{flex:0 0 340px;scroll-snap-align:center;padding:0;border:0;background:none;transform:scale(.92);transition:transform .25s}
-.e-card[aria-pressed=true]{transform:none}
-.e-card span{display:block;padding:22px 20px;border-radius:32px;border:3px solid transparent}
-.e-card[aria-pressed=true] span{border-color:var(--navy)}
-.e-card:focus-visible{outline-offset:0;border-radius:32px}
-.e-card svg{width:100%;height:190px;fill:none;stroke:var(--navy);stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round}
-.e-card .ac{stroke:var(--gold)}
-.e-card b{display:block;padding:14px;font-size:25px;font-weight:800}
-.g5{background:#eaf3e3}.g6{background:#fdeee4}.g7{background:#fbe7e2}.g8{background:#e2f1f2}.g9{background:#e3f1ea}.g10{background:#ece9f5}.g11{background:#fae8ee}
-.e-dots{display:flex;justify-content:center;gap:12px;margin:8px 0 26px}
-.e-dots i{width:11px;height:11px;border-radius:50%;background:#c4d0cc}
-.e-dots i.on{background:var(--gold)}
+.e-card{flex:0 0 260px;scroll-snap-align:center;padding:0;border:0;background:none}
+.e-card img{display:block;width:100%;height:auto;border-radius:22px;transition:box-shadow .2s}
+.e-card[aria-pressed=true] img{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--navy)}
+.e-card:focus-visible{outline-offset:8px;border-radius:22px}
+.e-card b{display:block;padding-top:14px;font-size:19px;font-weight:600;color:var(--mut)}
+.e-card[aria-pressed=true] b{font-weight:800;color:var(--navy)}
 .e-pan{margin:0 auto}
 .e-pan button{border:0;background:none;text-align:left}
 .e-seg,.e-pub{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -87,13 +81,12 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-smp h3{grid-column:1/-1;font-size:26px}
 .e-smp button{align-self:start}
 .e-smp .free{grid-row:2/4}
-.e-gt{display:none}
 .e-smp .fk img,.e-smp .fv img{border:2px solid var(--line)}
 .e-smp span{display:block;margin-top:10px;color:var(--mut);font-size:17px}
 .e-smp b{margin-right:10px;font-weight:800;font-size:20px;color:var(--ink)}
 .e-smp button:hover b{color:var(--navy)}
 .e-note{font-size:19px;color:var(--ink2)}
-.e-promo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px 32px;margin-bottom:24px;border:3px solid var(--gold);border-radius:32px}
+.e-promo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px 32px;margin-bottom:24px;border:2px solid var(--gold);border-radius:28px}
 .e-promo p{flex:1 1 240px;color:var(--ink2)}
 .e-promo p b{display:block;font-size:22px;color:var(--ink)}
 .e-promo button{flex:1 1 240px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;text-align:left;padding:14px 22px;border:0;border-radius:22px;background:var(--peach)}
@@ -192,30 +185,53 @@ footer.foot a{color:var(--navy);font-weight:700}
 
 @media (max-width:760px){
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-  .logo-word{height:42px}
+  .logo-word{height:35px}
   .tb-in{padding-top:12px;padding-bottom:8px}
   .topbar #tbLogin,.help-btn{display:none}
   .tabbar{position:fixed;inset:auto 0 0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
-  .tabbar button{display:grid;justify-items:center;gap:2px;border:0;background:none;padding:6px 0;font-size:14px;color:var(--mut)}
-  .tabbar svg{width:27px;height:27px}
+  .tabbar button{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:5px 0;font-size:12.5px;color:var(--mut)}
+  .tabbar svg{width:24px;height:24px}
   .tabbar [aria-current]{color:var(--navy);font-weight:800}
   #toastRoot{bottom:96px}
-  .e-car{gap:14px;padding:8px calc(50vw - 135px)}
-  .e-card{flex-basis:270px}
-  .e-card svg{height:150px}
-  .e-card b{padding:12px}
-  .e-dots{margin:2px 0 20px}
+  .e-h1{padding:8px 0 6px}
+  .e-car{gap:16px;padding:8px calc(50vw - 84px) 22px}
+  .e-card{flex-basis:168px}
+  .e-card img{border-radius:18px}
+  .e-card[aria-pressed=true] img{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)}
+  .e-card b{padding-top:11px;font-size:16px}
+  .e-pan{scroll-margin-top:118px}
+  .e-seg,.e-pub{margin-bottom:12px}
+  .e-seg button{padding:8px 16px;font-size:16px}
+  .e-pub button{font-size:15.5px}
+  .e-ls>*{font-size:16px;min-height:58px;padding:10px 0}
+  .e-smp h3{font-size:19px}
+  .e-smp b{font-size:17px}
+  .e-smp span,.e-note{font-size:15.5px}
+  .faq summary{font-size:17px;padding:16px 0}
+  .faq details p{font-size:16px}
+  .tabbar svg{stroke-width:1.9}
   .e-ls>*{grid-template-columns:44px minmax(0,1fr) auto}
-  .e-buy b{font-size:30px}
+  .e-buy b{font-size:25px}
+  .e .btn.lg{padding:13px 22px;font-size:16px}
+  .cart-tot b{font-size:27px}
   .e-pr,.e-two{grid-template-columns:minmax(0,1fr);gap:16px}
   .e-smp{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:14px;margin-bottom:44px}
   .e-smp .free{grid-column:1/-1;grid-row:auto}
   .e-smp .fk img,.e-smp .fv img{border-radius:16px}
   .e-smp .fk b,.e-smp .fv b{display:block}
-  .e-cov i{width:54px;height:54px;right:12px;bottom:12px}
-  .e-gt{display:block;font-size:30px;margin-bottom:14px}
+  .e-cov i{width:44px;height:44px;right:10px;bottom:10px}
+  .e-cov i svg{width:19px;height:19px;margin-left:3px}
+  .e-cov img,.e-smp img{border-radius:18px}
+  .e-cov p{margin-top:12px;gap:6px}
+  .e-cov p button{padding:7px 13px;font-size:14.5px}
+  .e-cov p span{font-size:14.5px;margin-left:4px}
+  .e-pr article,.card{border-radius:24px}
   .e-pr article{padding:24px 26px}
-  .e-pr b{font-size:36px}
+  .e-pr b{font-size:28px}
+  .e-pr p{font-size:16px;margin:4px 0 16px}
+  .e-pr .btn{font-size:16px;padding:12px 24px}
+  .e-promo button b{font-size:22px}
+  .e-promo p b{font-size:19px}
   .e-promo{padding:22px}
   .promo-g{grid-template-columns:1fr}
   .e-gp{gap:5px;padding:16px 14px 8px}
