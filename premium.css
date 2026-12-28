@@ -88,9 +88,9 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-smp button:hover b{color:var(--navy)}
 .e-note{font-size:19px;color:var(--ink2)}
 .e-promo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px 32px;margin-bottom:24px;border:2px solid var(--gold);border-radius:28px}
-.e-promo p{flex:1 1 240px;color:var(--ink2)}
+.e-promo p{flex:1 1 100%;color:var(--ink2)}
 .e-promo p b{display:block;font-size:22px;color:var(--ink)}
-.e-promo button{flex:1 1 240px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;text-align:left;padding:14px 22px;border:0;border-radius:22px;background:var(--peach)}
+.e-promo button{flex:1 1 40%;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;text-align:left;padding:14px 22px;border:0;border-radius:22px;background:var(--peach)}
 .e-promo button:hover{background:#fbe2d3}
 .e-promo button span{grid-column:1/-1}
 .e-promo button b{font-size:26px;font-weight:700;color:var(--navy)}
@@ -233,7 +233,8 @@ footer.foot a{color:var(--navy);font-weight:700}
   .e-pr .btn{font-size:16px;padding:12px 24px}
   .e-promo button b{font-size:22px}
   .e-promo p b{font-size:19px}
-  .e-promo{padding:22px}
+  .e-promo{padding:22px;gap:12px}
+  .e-promo button{flex-basis:100%}
   .promo-g{grid-template-columns:1fr}
   .e-gp{gap:5px;padding:16px 14px 8px}
   .e-gp button{flex-basis:34px;height:44px;border-radius:13px;font-size:17px}
