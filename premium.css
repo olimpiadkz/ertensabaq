@@ -262,3 +262,14 @@ footer.foot a{color:var(--navy);font-weight:700}
 .e-dots button{min-width:38px;height:34px;padding:0 8px;border:0;border-radius:12px;background:var(--soft);color:var(--mut);font-weight:700;font-size:15px}
 .e-dots button.on{background:var(--navy);color:#fff}
 @media (min-width:1000px){.e-dots{display:none}}
+.e-hero{padding:26px 0 4px}
+.e-hero h1{font-size:clamp(26px,4vw,50px);font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--ink);max-width:900px}
+.e-hero p{margin-top:12px;font-size:clamp(15px,1.6vw,19px);color:var(--ink2);max-width:760px}
+.e-hero + .e-h1{font-size:clamp(20px,2.4vw,30px)}
+.e-pr[hidden]{display:none}
+.vrot{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  .vrot{display:flex;align-items:center;gap:10px;position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;padding:14px 16px;border:0;border-radius:18px;background:rgba(255,255,255,.95);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .vrot span{font-size:22px;flex:none}
+  .vrot b{margin-left:auto;color:var(--mut);flex:none}
+}
