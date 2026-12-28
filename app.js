@@ -252,6 +252,7 @@ ROUTES[""] = async (main) => {
   await pub();
   const all = prodById("b-all"), two = PUB.products.find(p => p.kind === "bundle" && p.includes.length === 2), one = subjProducts()[0];
   const PR = promos();
+  const allIds = all ? all.includes.filter(id => prodById(id)) : [], allFull = allIds.reduce((a, id) => a + prodById(id).price, 0), allNow = all ? Math.min(all.price, quote(new Set(allIds)).total) : 0;
   main.innerHTML = `
   <div class="e">
   <section id="catalog"><div class="wrap"><h1 class="e-h1">Сыныбыңызды таңдаңыз</h1></div>
@@ -269,7 +270,7 @@ ROUTES[""] = async (main) => {
     <div class="e-pr">
       ${one ? `<article><b>${money(one.price)}</b><p>Бір пән</p><button class="btn ghost" data-buy="one">Таңдау</button></article>` : ""}
       ${two ? `<article class="hi"><b>${money(two.price)}</b><p>Бір сынып, екі пән</p><button class="btn" data-buy="two">Таңдау</button></article>` : ""}
-      ${all ? `<article><b>${money(all.price)}</b><p>5–9-сынып, толық</p><button class="btn ghost" data-pack="${all.id}">Таңдау</button></article>` : ""}
+      ${all ? `<article><b>${money(allNow)}</b>${allNow < allFull ? `<s class="e-old">${money(allFull)}</s>` : ""}<p>5–9-сынып, толық (Арман-ПВ + Атамұра)</p><button class="btn ghost" data-pack="${all.id}">Таңдау</button></article>` : ""}
     </div>
     <div class="price-g" id="picker">
       <div class="card pick"><div class="e-gp" id="eGp" role="group" aria-label="сынып">${GRADES.map(g => `<button data-pg="${g}" aria-label="${g}-сынып">${g}</button>`).join("")}</div><div id="pickBox"></div></div>

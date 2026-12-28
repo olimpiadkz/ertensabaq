@@ -49,6 +49,7 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-card:focus-visible{outline-offset:8px;border-radius:22px}
 .e-card b{display:block;padding-top:14px;font-size:19px;font-weight:600;color:var(--mut)}
 .e-card[aria-pressed=true] b{font-weight:700;color:var(--navy)}
+@media (min-width:1000px){.e-car{overflow:visible;scroll-snap-type:none;justify-content:center;gap:18px;padding:10px 40px 30px;max-width:1360px;margin:0 auto}.e-card{flex:1 1 0;min-width:0;max-width:200px}.e-card img{border-radius:18px}.e-card b{font-size:17px}}
 .e-pan{margin:0 auto}
 .e-pan button{border:0;background:none;text-align:left}
 .e-seg,.e-pub{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -256,3 +257,4 @@ footer.foot a{color:var(--navy);font-weight:700}
   .sheet .modal{max-width:none;border-radius:32px 32px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
 @media print{body{padding:0}.tabbar,.help-btn{display:none!important}}
+.e-pr .e-old{display:block;margin-top:-6px;font-size:16px;color:var(--mut)}
