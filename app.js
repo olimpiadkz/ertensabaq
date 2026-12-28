@@ -255,7 +255,7 @@ ROUTES[""] = async (main) => {
   const allIds = all ? all.includes.filter(id => prodById(id)) : [], allFull = allIds.reduce((a, id) => a + prodById(id).price, 0), allNow = all ? Math.min(all.price, quote(new Set(allIds)).total) : 0;
   main.innerHTML = `
   <div class="e">
-  <section id="catalog"><div class="wrap"><h1 class="e-h1">Сыныбыңызды таңдаңыз</h1></div>
+  <section id="catalog"><div class="wrap"><div class="e-hero"><h1>Қазақ тілі мен әдебиетінің дайын сабақтары</h1><p>5–11-сынып · Арман-ПВ, Атамұра · әр сабақта интерактивті слайд, ҚМЖ (Word) және көрнекілік</p></div><h2 class="e-h1">Сыныбыңызды таңдаңыз</h2></div>
     <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><img src="img/s/c${g}.webp" width="640" height="480" alt=""><b>${g}-сынып</b></button>`).join("")}</div>
     <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(g => `<button tabindex="-1" data-g="${g}">${g}</button>`).join("")}</div>
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
@@ -268,7 +268,7 @@ ROUTES[""] = async (main) => {
 
   <section class="wrap e-sec" id="price"><h2>Бағасы</h2>
     ${PR.length ? `<div class="e-promo"><p><b>Жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc((b.title || "").replace(/^Акция · /, "").replace(" · ", ", "))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s></button>`).join("")}</div>` : ""}
-    <div class="e-pr">
+    <div class="e-pr"${PR.length ? " hidden" : ""}>
       ${one ? `<article><b>${money(one.price)}</b><p>Бір пән</p><button class="btn ghost" data-buy="one">Таңдау</button></article>` : ""}
       ${two ? `<article class="hi"><b>${money(two.price)}</b><p>Бір сынып, екі пән</p><button class="btn" data-buy="two">Таңдау</button></article>` : ""}
       ${all ? `<article><b>${money(allNow)}</b>${allNow < allFull ? `<s class="e-old">${money(allFull)}</s>` : ""}<p>5–9-сынып, толық (Арман-ПВ + Атамұра)</p><button class="btn ghost" data-pack="${all.id}">Таңдау</button></article>` : ""}
@@ -669,7 +669,7 @@ async function openViewer(l, sib) {
     ${l.free ? `${l.fk ? `<button class="btn light sm" id="vFk">${ICON.doc} ҚМЖ</button>` : ""}${l.fv ? `<button class="btn light sm" id="vFv">Көрнекілік</button>` : ""}<button class="btn gold sm" id="vBuy">${ICON.cart} Сатып алу</button>` : `
     <button class="btn light sm" id="vNew" title="Жаңа бетте ашу">${ICON.ext}</button>
     ${l.isVis ? `<button class="btn light sm" id="vPr" title="Басып шығару">Басып шығару</button>` : ""}<button class="btn light sm" id="vDl">${ICON.dl} ${l.isVis ? "Жүктеу" : "HTML"}</button>${l.kmzh ? `<button class="btn gold sm" id="vK">${ICON.doc} ҚМЖ</button>` : ""}`}
-  </div><div class="vframe"><div class="vload"><div><div class="spin"></div>Сабақ жүктеліп жатыр…</div></div></div>`;
+  </div><div class="vframe"><div class="vload"><div><div class="spin"></div>Сабақ жүктеліп жатыр…</div></div></div>${l.isVis ? "" : `<button class="vrot" onclick="this.remove()"><span>📱↻</span>Слайд үлкен көрінуі үшін телефонды жатқызыңыз<b>✕</b></button>`}`;
   document.body.appendChild(el); document.body.style.overflow = "hidden";
   const onk = e => { if (e.target.tagName === "INPUT") return; if (e.key === "Escape" && !document.fullscreenElement) back(); };
   VIEW = { el, onk }; document.addEventListener("keydown", onk);
