@@ -9,9 +9,9 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=7">
-<link rel="stylesheet" href="premium.css?v=4">
+<link rel="stylesheet" href="premium.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Негізгі бөлімге өту</a>
@@ -21,32 +21,32 @@
       <svg class="logo-word" viewBox="-40 120 2625 670" aria-hidden="true"><path d="M0 360H400A200 200 0 1 0 334 509M540 160V750M940 360A200 200 0 1 1 540 360A200 200 0 1 1 940 360M1060 560V270A110 110 0 0 1 1280 270V560M1280 270A110 110 0 0 1 1500 270V560M1620 360H2020A200 200 0 1 0 1954 509M2150 160V560M2150 360H2450M2450 160V560"/><path class="sw" d="M2450 560H2545V690"/></svg>
     </a>
     <nav class="tb-nav" id="tbNav" aria-label="Негізгі мәзір">
-      <a href="#" data-scroll="catalog">сабақтар</a>
-      <a href="#" data-scroll="price">баға</a>
-      <a href="#" data-scroll="faq">сұрақтар</a>
+      <a href="#" data-scroll="catalog">Сабақтар</a>
+      <a href="#" data-scroll="price">Баға</a>
+      <a href="#" data-scroll="faq">Сұрақтар</a>
     </nav>
     <span class="tb-sp"></span>
     <div class="tb-user" id="tbUser" hidden>
       <span class="avatar" id="tbAva"></span>
       <span class="tb-who"><b id="tbName"></b><small id="tbRole"></small></span>
     </div>
-    <button class="btn" id="tbLogin" type="button">кіру</button>
-    <button class="btn ghost sm" id="tbCab" type="button" hidden>кабинет</button>
+    <button class="btn" id="tbLogin" type="button">Кіру</button>
+    <button class="btn ghost sm" id="tbCab" type="button" hidden>Кабинет</button>
     <button class="icon-btn" id="tbMenu" type="button" aria-label="Мәзір" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 <main id="main" tabindex="-1"></main>
 <button class="help-btn" id="helpBtn" type="button" aria-label="Көмек"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button>
 <nav class="tabbar" id="tabbar" aria-label="Төменгі мәзір">
-  <button type="button" data-tab="les"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 4.500V19c3-.5 6-.5 9 1.500 3-2 6-2 9-1.500V4.500C18 4 15 4 12 6zm0 0v14.500"/></svg>сабақтар</button>
-  <button type="button" data-tab="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 7z"/><circle cx="7.500" cy="8" r=".6"/></svg>баға</button>
-  <button type="button" data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>көмек</button>
-  <button type="button" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-6 8-6s7 1 8 6"/></svg>профиль</button>
+  <button type="button" data-tab="les"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 4.500V19c3-.5 6-.5 9 1.500 3-2 6-2 9-1.500V4.500C18 4 15 4 12 6zm0 0v14.500"/></svg>Сабақтар</button>
+  <button type="button" data-tab="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 7z"/><circle cx="7.500" cy="8" r=".6"/></svg>Баға</button>
+  <button type="button" data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>Көмек</button>
+  <button type="button" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-6 8-6s7 1 8 6"/></svg>Профиль</button>
 </nav>
 <div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
 <script src="config.js?v=2"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 <script src="bjb.js?v=2" defer></script>
 <script src="admin.js?v=2" defer></script>
 </body>

@@ -247,16 +247,6 @@ async function route() {
 }
 
 /* ================= БАСТЫ БЕТ ================= */
-/* сынып суреттері: логотиптегідей бір қалыңдықтағы сызық */
-const GRADE_ART = {
-  5: '<path d="M150 178V62"/><path d="M150 148Q118 144 112 114Q146 116 150 148Q182 144 188 114Q154 116 150 148"/><path d="M150 112Q118 108 112 78Q146 80 150 112Q182 108 188 78Q154 80 150 112"/><g class="ac"><path d="M150 74Q128 54 150 24Q172 54 150 74Z"/></g>',
-  6: '<path d="M150 88Q108 60 56 72V158Q108 146 150 172Q192 146 244 158V72Q192 60 150 88V172"/><path d="M82 100Q106 96 126 106M218 100Q194 96 174 106"/><g class="ac"><circle cx="150" cy="38" r="15"/></g>',
-  7: '<path d="M150 30Q182 50 218 48Q222 134 150 174Q78 134 82 48Q118 50 150 30Z"/><g class="ac"><path d="M150 72L176 100L150 128L124 100Z"/></g>',
-  8: '<path d="M70 98V166H230V98M56 98H244Q226 58 178 46H122Q74 58 56 98Z"/><path d="M122 46Q150 22 178 46"/><g class="ac"><path d="M130 166V122H170V166"/></g>',
-  9: '<g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M150 -14V84M150 84Q196 112 182 154Q172 182 150 182Q128 182 118 154Q104 112 150 84Z"/><path d="M136 158H164"/></g><g class="ac"><g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M136 -14H164M138 6H162"/><circle cx="150" cy="128" r="8"/></g></g>',
-  10: '<path d="M36 166L116 54L160 118L186 86L264 166Z"/><path d="M92 88L108 100L120 88L138 90"/><g class="ac"><circle cx="216" cy="50" r="19"/></g>',
-  11: '<path d="M226 28Q112 34 104 136Q206 138 226 28ZM80 172Q122 104 184 70"/><g class="ac"><path d="M112 172H214"/></g>'
-};
 const LAND = { g: 9, s: "ad", pk: null, pg: 9 };
 ROUTES[""] = async (main) => {
   await pub();
@@ -264,23 +254,22 @@ ROUTES[""] = async (main) => {
   const PR = promos();
   main.innerHTML = `
   <div class="e">
-  <section id="catalog"><div class="wrap"><h1 class="e-h1">сыныбыңызды <br>таңдаңыз</h1></div>
-    <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><span class="g${g}"><svg viewBox="0 0 300 200" aria-hidden="true">${GRADE_ART[g]}</svg></span><b>${g}-сынып</b></button>`).join("")}</div>
-    <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(() => "<i></i>").join("")}</div>
+  <section id="catalog"><div class="wrap"><h1 class="e-h1">Сыныбыңызды таңдаңыз</h1></div>
+    <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><img src="img/s/c${g}.webp" width="640" height="480" alt=""><b>${g}-сынып</b></button>`).join("")}</div>
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
   </section>
 
-  <section class="wrap e-sec" id="inside"><h2>әр сабақта дайын</h2>
+  <section class="wrap e-sec" id="inside"><h2>Әр сабақта дайын</h2>
     ${["g9-kt-ata", "g11-ad-ata-jmb"].map(landSample).join("")}
     <p class="e-note">БЖБ мен ТЖБ-ны кабинетте өзіңіз құрастырып, Word-қа шығарасыз.</p>
   </section>
 
-  <section class="wrap e-sec" id="price"><h2>бағасы</h2>
-    ${PR.length ? `<div class="e-promo"><p><b>жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc((b.title || "").replace(/^Акция · /, "").replace(" · ", ", "))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s></button>`).join("")}</div>` : ""}
+  <section class="wrap e-sec" id="price"><h2>Бағасы</h2>
+    ${PR.length ? `<div class="e-promo"><p><b>Жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc((b.title || "").replace(/^Акция · /, "").replace(" · ", ", "))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s></button>`).join("")}</div>` : ""}
     <div class="e-pr">
-      ${one ? `<article><b>${money(one.price)}</b><p>бір пән</p><button class="btn ghost" data-buy="one">таңдау</button></article>` : ""}
-      ${two ? `<article class="hi"><b>${money(two.price)}</b><p>бір сынып, екі пән</p><button class="btn" data-buy="two">таңдау</button></article>` : ""}
-      ${all ? `<article><b>${money(all.price)}</b><p>5–9-сынып, толық</p><button class="btn ghost" data-pack="${all.id}">таңдау</button></article>` : ""}
+      ${one ? `<article><b>${money(one.price)}</b><p>Бір пән</p><button class="btn ghost" data-buy="one">Таңдау</button></article>` : ""}
+      ${two ? `<article class="hi"><b>${money(two.price)}</b><p>Бір сынып, екі пән</p><button class="btn" data-buy="two">Таңдау</button></article>` : ""}
+      ${all ? `<article><b>${money(all.price)}</b><p>5–9-сынып, толық</p><button class="btn ghost" data-pack="${all.id}">Таңдау</button></article>` : ""}
     </div>
     <div class="price-g" id="picker">
       <div class="card pick"><div class="e-gp" id="eGp" role="group" aria-label="сынып">${GRADES.map(g => `<button data-pg="${g}" aria-label="${g}-сынып">${g}</button>`).join("")}</div><div id="pickBox"></div></div>
@@ -288,13 +277,13 @@ ROUTES[""] = async (main) => {
     </div>
   </section>
 
-  <section class="wrap e-sec" id="faq"><h2>сұрақтар</h2><div class="faq">
-      <details><summary>қай оқулықтар бойынша жасалған?</summary><p>Сабақтар Арман-ПВ баспасының оқулықтары мен ҚТЖ бойынша жасалған; кей сыныптарда Атамұра баспасының нұсқасы да бар. Каталогта әр пәннің баспасы көрсетілген.</p></details>
-      <details><summary>сабақты қалай өткіземін?</summary><p>Кабинетте «Ашу» батырмасын басасыз. Сабақ толық экранда ашылады. Оны компьютерге HTML файл ретінде жүктеп алсаңыз, интернетсіз де ашылады.</p></details>
+  <section class="wrap e-sec" id="faq"><h2>Сұрақтар</h2><div class="faq">
+      <details><summary>Қай оқулықтар бойынша жасалған?</summary><p>Сабақтар Арман-ПВ баспасының оқулықтары мен ҚТЖ бойынша жасалған; кей сыныптарда Атамұра баспасының нұсқасы да бар. Каталогта әр пәннің баспасы көрсетілген.</p></details>
+      <details><summary>Сабақты қалай өткіземін?</summary><p>Кабинетте «Ашу» батырмасын басасыз. Сабақ толық экранда ашылады. Оны компьютерге HTML файл ретінде жүктеп алсаңыз, интернетсіз де ашылады.</p></details>
       <details><summary>ҚМЖ-ны өзгертуге бола ма?</summary><p>Иә. ҚМЖ Word (.docx) форматында беріледі, оны өз сыныбыңызға қарай өңдей аласыз.</p></details>
-      <details><summary>барлық сабақ бірден дайын ба?</summary><p>Дайын сабақтардың саны каталогта көрсетілген. «Дайындалуда» деген пәндердің сабақтары кезең-кезеңімен қосылады. Пәнді сатып алсаңыз, жаңа сабақтар кабинетіңізде өзі пайда болады.</p></details>
-      <details><summary>логинді басқа мұғаліммен бөлісуге бола ма?</summary><p>Жоқ. Әр логин бір мұғалімге беріледі. Күдікті кіру байқалса, әкімші аккаунтты уақытша бұғаттауы мүмкін.</p></details>
-      <details><summary>төлегеннен кейін қанша уақытта ашылады?</summary><p>Әкімші чекті тексерген соң логин мен құпиясөзді WhatsApp арқылы жібереді. Әдетте бұл сол күні орындалады.</p></details>
+      <details><summary>Барлық сабақ бірден дайын ба?</summary><p>Дайын сабақтардың саны каталогта көрсетілген. «Дайындалуда» деген пәндердің сабақтары кезең-кезеңімен қосылады. Пәнді сатып алсаңыз, жаңа сабақтар кабинетіңізде өзі пайда болады.</p></details>
+      <details><summary>Логинді басқа мұғаліммен бөлісуге бола ма?</summary><p>Жоқ. Әр логин бір мұғалімге беріледі. Күдікті кіру байқалса, әкімші аккаунтты уақытша бұғаттауы мүмкін.</p></details>
+      <details><summary>Төлегеннен кейін қанша уақытта ашылады?</summary><p>Әкімші чекті тексерген соң логин мен құпиясөзді WhatsApp арқылы жібереді. Әдетте бұл сол күні орындалады.</p></details>
   </div></section>
   </div>
   ${footer()}`;
@@ -329,13 +318,13 @@ function landSample(id) {
   const p = prodById(id), l = p && freeOf(p); if (!l) return "";
   const it = (k, img, name, note, w, h) => `<button class="${k}" data-${k}="${esc(l.id)}"><img src="img/s/${img}.webp" width="${w}" height="${h}" loading="lazy" alt=""><span><b>${name}</b>${note}</span></button>`;
   return `<div class="e-smp"><h3>${p.grade}-сынып, ${SUBJ[p.subject].toLowerCase()}</h3>
-    ${it("free", id, "слайд", "тақтада ашасыз", 1040, 585)}${l.fk ? it("fk", id + "-k", "ҚМЖ", "Word файлы", 800, 480) : ""}${l.fv ? it("fv", id + "-v", "көрнекілік", "басып шығарасыз", 800, 480) : ""}</div>`;
+    ${it("free", id, "Слайд", "тақтада ашасыз", 1040, 585)}${l.fk ? it("fk", id + "-k", "ҚМЖ", "Word файлы", 800, 480) : ""}${l.fv ? it("fv", id + "-v", "Көрнекілік", "басып шығарасыз", 800, 480) : ""}</div>`;
 }
 /* сынып ішіндегі мұқаба слайд */
 function coverHtml(p) {
   const l = freeOf(p); if (!l) return "";
   return `<div class="e-cov"><button data-free="${esc(l.id)}" aria-label="Тегін сабақты ашу: ${esc(l.t)}"><img src="img/s/${p.id}.webp" width="1040" height="585" alt="${esc(l.t)}" onerror="this.closest('.e-cov').remove()"><i>${ICON.play}</i></button>
-    <p><button data-free="${esc(l.id)}">слайд</button>${l.fk ? `<button data-fk="${esc(l.id)}">ҚМЖ</button>` : ""}${l.fv ? `<button data-fv="${esc(l.id)}">көрнекілік</button>` : ""}<span>тегін үлгі</span></p></div>`;
+    <p><button data-free="${esc(l.id)}">Слайд</button>${l.fk ? `<button data-fk="${esc(l.id)}">ҚМЖ</button>` : ""}${l.fv ? `<button data-fv="${esc(l.id)}">Көрнекілік</button>` : ""}<span>Тегін үлгі</span></p></div>`;
 }
 
 /* таңдалған сынып, пән, баспа бойынша өнім */
@@ -347,7 +336,7 @@ function landProd() {
 function landCards() {
   const car = $("#eCar"), cards = $$(".e-card", car);
   const mark = () => {
-    cards.forEach((c, i) => { const on = +c.dataset.g === LAND.g; c.setAttribute("aria-pressed", on); $("#eDots").children[i].classList.toggle("on", on); });
+    cards.forEach(c => c.setAttribute("aria-pressed", +c.dataset.g === LAND.g));
     landList();
   };
   const mid = (c, smooth) => car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
@@ -360,13 +349,13 @@ function landList() {
   const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
   const same = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
   const L = pubLessons(cur), rows = [...L.filter(l => l.f), ...L.filter(l => !l.f)].slice(0, 5);
-  box.innerHTML = `<h3 class="e-gt">${LAND.g}-сынып</h3><div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
+  box.innerHTML = `<div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "Әдебиет" : "Қазақ тілі"}</button>`).join("")}</div>
     <div class="e-pub">${same.map(p => `<button data-pk="${esc(p.pk || "")}" aria-pressed="${p === cur}">${esc(p.publisher || "Арман-ПВ")}</button>`).join("")}</div>
     <div class="e-two">${coverHtml(cur)}<div><div class="e-ls">${rows.map(l => l.f
-      ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>тегін ашу</em></button>`
-      : `<div><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<i>ақылы</i></div>`).join("") || `<div><span></span>сабақтар дайындалуда</div>`}
-      ${L.length ? `<button class="all" data-go="p/${cur.id}"><span></span>барлығы ${L.length} сабақ<i>→</i></button>` : ""}</div>
-    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">сатып алу</button></div></div></div>`;
+      ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>Тегін ашу</em></button>`
+      : `<div><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<i>Ақылы</i></div>`).join("") || `<div><span></span>Сабақтар дайындалуда</div>`}
+      ${L.length ? `<button class="all" data-go="p/${cur.id}"><span></span>Барлығы ${L.length} сабақ<i>→</i></button>` : ""}</div>
+    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">Сатып алу</button></div></div></div>`;
   $$("[data-s]", box).forEach(b => b.onclick = () => { LAND.s = b.dataset.s; landList(); $(`[data-s="${LAND.s}"]`, box).focus(); });
   $$("[data-pk]", box).forEach(b => b.onclick = () => { LAND.pk = b.dataset.pk; landList(); $(`[data-pk="${LAND.pk}"]`, box).focus(); });
 }
@@ -483,15 +472,15 @@ function footer() {
 async function helpSheet() {
   await pub();
   const wa = waLink(PUB.settings.contact_phone, "Сәлеметсіз бе! Ертең туралы сұрағым бар.");
-  modal(`<div class="mh"><div><h2>көмек керек пе?</h2></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
-    <div class="faq"><details><summary>сабақты қалай ашамын?</summary><p>Сыныпты таңдап, «тегін ашу» деген сабақты басыңыз. Сатып алған сабақтар профильде ашылады.</p></details>
-    <details><summary>қалай сатып аламын?</summary><p>Пәнді таңдап, өтінім қалдырасыз. Kaspi арқылы төлеп, чекті WhatsApp-қа жібересіз. Тексерілген соң логин келеді.</p></details></div>
+  modal(`<div class="mh"><div><h2>Көмек керек пе?</h2></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
+    <div class="faq"><details><summary>Сабақты қалай ашамын?</summary><p>Сыныпты таңдап, «тегін ашу» деген сабақты басыңыз. Сатып алған сабақтар профильде ашылады.</p></details>
+    <details><summary>Қалай сатып аламын?</summary><p>Пәнді таңдап, өтінім қалдырасыз. Kaspi арқылы төлеп, чекті WhatsApp-қа жібересіз. Тексерілген соң логин келеді.</p></details></div>
     ${wa ? `<a class="btn lg" href="${wa}" target="_blank" rel="noopener">${ICON.wa} WhatsApp-қа жазу</a>` : ""}`, { nofocus: true }).el.classList.add("sheet");
 }
 function profileSheet() {
   if (S) { go("me"); return; }
-  const m = modal(`<div class="mh"><div><h2>профиль</h2><p class="muted">Сатып алған сабақтарыңыз осында тұрады.</p></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
-    <button class="btn lg" data-close data-go="login">кіру</button><button class="btn ghost lg" data-close data-scroll="price">логин алу</button>`, { nofocus: true });
+  const m = modal(`<div class="mh"><div><h2>Профиль</h2><p class="muted">Сатып алған сабақтарыңыз осында тұрады.</p></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
+    <button class="btn lg" data-close data-go="login">Кіру</button><button class="btn ghost lg" data-close data-scroll="price">Логин алу</button>`, { nofocus: true });
   m.el.classList.add("sheet");
 }
 $("#helpBtn").onclick = helpSheet;
@@ -532,14 +521,14 @@ ROUTES["login"] = async (main) => {
   await pub();
   const st = PUB.settings;
   main.innerHTML = `<div class="auth">
-    <div class="auth-side"><span class="eyebrow">Мұғалім кабинеті</span><h2>сабақтарыңыз бір жерде</h2><p>Сатып алған пәндеріңіздің слайдтары, ҚМЖ-сы, көрнекіліктері және БЖБ құрастырғыш.</p>
+    <div class="auth-side"><span class="eyebrow">Мұғалім кабинеті</span><h2>Сабақтарыңыз бір жерде</h2><p>Сатып алған пәндеріңіздің слайдтары, ҚМЖ-сы, көрнекіліктері және БЖБ құрастырғыш.</p>
       <ul><li><i>1</i>Сабақты бір батырмамен ашасыз</li><li><i>2</i>HTML мен ҚМЖ-ны жүктеп аласыз</li><li><i>3</i>БЖБ мен ТЖБ-ны Word-қа шығарасыз</li></ul></div>
     <div class="auth-main"><form class="auth-box" id="lf" autocomplete="on">
-      <h1>кіру</h1><p class="muted" style="margin-bottom:22px">Логин мен құпиясөзді төлемнен кейін әкімші береді.</p>
+      <h1>Кіру</h1><p class="muted" style="margin-bottom:22px">Логин мен құпиясөзді төлемнен кейін әкімші береді.</p>
       <div id="lErr"></div>
       <label class="field"><span>Логин</span><input class="inp" id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="field"><span>Құпиясөз</span><input class="inp" id="lPass" type="password" autocomplete="current-password" required></label>
-      <button class="btn lg" style="width:100%;margin-top:6px" id="lBtn">кіру</button>
+      <button class="btn lg" style="width:100%;margin-top:6px" id="lBtn">Кіру</button>
       <p class="muted small" style="margin-top:18px;text-align:center">Аккаунтыңыз жоқ па? <button type="button" class="link" data-scroll="price">Пәнді таңдап, өтінім қалдырыңыз</button></p>
       ${st.contact_phone ? `<p class="muted small" style="text-align:center;margin-top:6px">Құпиясөзді ұмыттыңыз ба? <a class="link" href="${waLink(st.contact_phone, "Сәлеметсіз бе! Ертең құпиясөзімді ұмытып қалдым.")}" target="_blank" rel="noopener">Әкімшіге жазыңыз</a></p>` : ""}
     </form></div></div>`;
