@@ -211,7 +211,7 @@ function setTop() {
 }
 const hash = () => decodeURIComponent(location.hash.slice(1));
 const isLanding = () => hash() === "" || hash().startsWith("p/");
-const isCabinet = () => /^(lib|vis|bjb|shop|me|admin)/.test(hash());
+const isCabinet = () => /^(lib|vis|teo|bjb|shop|me|admin)/.test(hash());
 function logoutLocal() { S = null; LIB = null; ME = null; LS.del("sl-session"); setTop(); }
 function go(h) { if (hash() === h) route(); else location.hash = h; }
 $("#tbLogin").onclick = () => go("login");
@@ -233,7 +233,7 @@ async function route() {
   setTop();
   const main = $("#main");
   const fn = ROUTES[head] || ROUTES[""];
-  const needAuth = ["lib", "vis", "bjb", "shop", "me", "admin"].includes(head);
+  const needAuth = ["lib", "vis", "teo", "bjb", "shop", "me", "admin"].includes(head);
   if (needAuth && !S) { go("login"); return; }
   if (head === "admin" && S.role !== "admin") { go("lib"); return; }
   try { await fn(main, rest); }
@@ -549,11 +549,12 @@ function shell(main, active, html) {
   main.innerHTML = `<div class="shell"><aside class="side"><nav aria-label="Кабинет">
     ${adm ? `<div class="grp">Әкімші</div>${it("admin", "gear", "Басқару панелі")}` : ""}
     <div class="grp">Мұғалім</div>
-    ${it("lib", "book", "Менің сабақтарым")}${it("vis", "img", "Көрнекіліктер")}${it("bjb", "test", "БЖБ / ТЖБ")}
+    ${it("lib", "book", "Менің сабақтарым")}${it("vis", "img", "Көрнекіліктер")}${it("teo", "play", "Теория")}${it("bjb", "test", "БЖБ / ТЖБ")}
     ${adm ? "" : it("shop", "cart", "Пән сатып алу")}${it("me", "user", "Профиль")}
     <a href="#" id="sideOut">${ICON.left}Шығу</a></nav>
     ${adm ? "" : `<div class="side-card"><b>Жаңа пән керек пе?</b><p>Басқа сыныптың сабақтарын да қосып алыңыз.</p><button class="btn gold sm" data-go="shop">Пән қосу</button></div>`}
   </aside><section class="content" id="cnt">${html || `<div style="padding:60px;text-align:center"><div class="spin dk"></div></div>`}</section></div>`;
+  const cur = $(".side a[aria-current]", main); for (let n = cur && cur.parentElement; n && n !== main; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible") { n.scrollLeft += cur.getBoundingClientRect().left - n.getBoundingClientRect().left - 16; break; }
   $("#sideOut").onclick = async e => { e.preventDefault(); try { await rpc("logout", { p_token: S.token }) } catch (x) { } logoutLocal(); go(""); };
   return $("#cnt");
 }
@@ -691,6 +692,28 @@ async function openViewer(l, sib) {
   } catch (e) {
     $(".vframe", el).innerHTML = `<div class="vload"><div style="text-align:center;max-width:420px"><p style="margin-bottom:14px">${esc(e.message)}</p><button class="btn gold" onclick="closeViewer()">Жабу</button></div></div>`;
   }
+}
+
+/* ================= ТЕОРИЯ (видео) =================
+   Видеоның сілтемесі сайт кодында жоқ: my_videos тек жүйеге кірген адамға береді. */
+let TEO = null;
+ROUTES["teo"] = async (main, [id]) => {
+  const c = shell(main, "teo");
+  if (!TEO || TEO.token !== S.token) TEO = { token: S.token, v: await rpc("my_videos", { p_token: S.token }) };
+  const V = TEO.v, cats = [...new Set(V.map(v => v.cat))], len = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  c.innerHTML = `<div class="page-h"><div><h1>Теория</h1><p>Тақырыпты түсіндіретін қысқа видеолар</p></div></div>
+    ${cats.map(k => `<div class="sec-h"><h3>${esc(k)}</h3></div><div class="teo">${V.filter(v => v.cat === k).map(v => `<button data-go="teo/${esc(v.id)}"><span><img src="img/t/${esc(v.id)}.webp" width="640" height="360" alt="" loading="lazy">${v.secs ? `<small>${len(v.secs)}</small>` : ""}</span><b>${esc(v.t)}</b></button>`).join("")}</div>`).join("") || `<div class="empty"><h3>Видеолар дайындалуда</h3></div>`}`;
+  const v = V.find(x => x.id === id); if (v) openTeo(v);
+};
+function openTeo(v) {
+  closeViewer(true);
+  const el = document.createElement("div"); el.className = "viewer"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", v.t);
+  el.innerHTML = `<div class="vbar"><button class="icon-btn" id="vClose" aria-label="Жабу">${ICON.x}</button><div class="t">${esc(v.t)}<small>${esc(v.cat)}</small></div></div>
+    <div class="vframe teo-f"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0&playsinline=1" title="${esc(v.t)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  const back = () => go("teo"), onk = e => { if (e.key === "Escape" && !document.fullscreenElement) back(); };
+  VIEW = { el, onk }; document.addEventListener("keydown", onk);
+  $("#vClose", el).onclick = back; $("#vClose", el).focus();
 }
 
 /* ================= КӨРНЕКІЛІКТЕР ================= */
