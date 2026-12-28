@@ -4,7 +4,7 @@ const CFG = window.SL_CONFIG;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = n => (+n || 0).toLocaleString("ru-RU").replace(/,/g, " ").replace(/ /g, " ") + " ₸";
+const money = n => (+n || 0).toLocaleString("ru-RU").replace(/[,\s]/g, "\u00a0") + "\u00a0₸";
 const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } },
@@ -201,8 +201,11 @@ function quote(sel) {
 
 /* ================= сессия және навигация ================= */
 function setTop() {
-  const on = !!S;
-  $("#tbLogin").hidden = on; $("#tbBuy").hidden = on; $("#tbUser").hidden = !on; $("#tbCab").hidden = !on || isCabinet();
+  const on = !!S, h = hash();
+  document.body.classList.toggle("cab", isCabinet());
+  const tab = /^(me|login)/.test(h) ? "me" : h.startsWith("shop") ? "price" : "les";
+  $$("#tabbar [data-tab]").forEach(b => b.toggleAttribute("aria-current", b.dataset.tab === tab));
+  $("#tbLogin").hidden = on; $("#tbUser").hidden = !on; $("#tbCab").hidden = !on || isCabinet();
   $("#tbNav").style.display = on || isCabinet() || !isLanding() ? "none" : "";
   if (on) { $("#tbName").textContent = S.name; $("#tbRole").textContent = S.role === "admin" ? "Әкімші" : "Мұғалім"; $("#tbAva").textContent = initials(S.name); }
 }
@@ -212,7 +215,6 @@ const isCabinet = () => /^(lib|vis|bjb|shop|me|admin)/.test(hash());
 function logoutLocal() { S = null; LIB = null; ME = null; LS.del("sl-session"); setTop(); }
 function go(h) { if (hash() === h) route(); else location.hash = h; }
 $("#tbLogin").onclick = () => go("login");
-$("#tbBuy").onclick = () => { if (hash() !== "") go(""); setTimeout(() => scrollToId("price"), 80) };
 $("#tbCab").onclick = () => go(S && S.role === "admin" ? "admin" : "lib");
 $("#tbUser").onclick = () => go("me");
 $("#tbUser").style.cursor = "pointer";
@@ -240,251 +242,127 @@ async function route() {
 }
 
 /* ================= БАСТЫ БЕТ ================= */
+/* сынып суреттері: логотиптегідей бір қалыңдықтағы сызық */
+const GRADE_ART = {
+  5: '<path d="M150 178V62"/><path d="M150 148Q118 144 112 114Q146 116 150 148Q182 144 188 114Q154 116 150 148"/><path d="M150 112Q118 108 112 78Q146 80 150 112Q182 108 188 78Q154 80 150 112"/><g class="ac"><path d="M150 74Q128 54 150 24Q172 54 150 74Z"/></g>',
+  6: '<path d="M150 88Q108 60 56 72V158Q108 146 150 172Q192 146 244 158V72Q192 60 150 88V172"/><path d="M82 100Q106 96 126 106M218 100Q194 96 174 106"/><g class="ac"><circle cx="150" cy="38" r="15"/></g>',
+  7: '<path d="M150 30Q182 50 218 48Q222 134 150 174Q78 134 82 48Q118 50 150 30Z"/><g class="ac"><path d="M150 72L176 100L150 128L124 100Z"/></g>',
+  8: '<path d="M70 98V166H230V98M56 98H244Q226 58 178 46H122Q74 58 56 98Z"/><path d="M122 46Q150 22 178 46"/><g class="ac"><path d="M130 166V122H170V166"/></g>',
+  9: '<g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M150 -14V84M150 84Q196 112 182 154Q172 182 150 182Q128 182 118 154Q104 112 150 84Z"/><path d="M136 158H164"/></g><g class="ac"><g transform="translate(12 20) rotate(38 150 100) scale(.9)"><path d="M136 -14H164M138 6H162"/><circle cx="150" cy="128" r="8"/></g></g>',
+  10: '<path d="M36 166L116 54L160 118L186 86L264 166Z"/><path d="M92 88L108 100L120 88L138 90"/><g class="ac"><circle cx="216" cy="50" r="19"/></g>',
+  11: '<path d="M226 28Q112 34 104 136Q206 138 226 28ZM80 172Q122 104 184 70"/><g class="ac"><path d="M112 172H214"/></g>'
+};
+const LAND = { g: 9, s: "ad", pk: null, pg: 9 };
 ROUTES[""] = async (main) => {
   await pub();
-  const st = PUB.settings, L = PUB.lessons;
-  const ready = L.filter(l => l.k === "lesson" || l.k === "result").length;
-  const subjReady = new Set(L.map(l => l.g + l.s)).size;
-  const visN = Object.values(PUB.visual_counts || {}).reduce((a, b) => a + b, 0);
+  const L = PUB.lessons, demo = L.find(l => l.f && l.id === "g5-ad-3-01") || L.find(l => l.f);
+  const all = prodById("b-all"), two = PUB.products.find(p => p.kind === "bundle" && p.includes.length === 2), one = subjProducts()[0];
+  const PR = promos();
   main.innerHTML = `
-  <div class="lp">
-  <section class="lp-hero">
-    <div class="lp-glow" aria-hidden="true"></div>
-    <div class="wrap lp-hero-in">
-      <a class="lp-chip" href="#" data-scroll="catalog"><span class="lp-chip-dot"></span>Арман-ПВ және Атамұра · әр пәннен 2 тегін сабақ <span class="lp-chip-go">Көру →</span></a>
-      <h1 class="lp-h1">Ертеңгі сабаққа<br><em>бәрі дайын.</em></h1>
-      <p class="lp-sub">5–11-сыныптың қазақ тілі мен әдебиетіне арналған толық сабақ жинағы: интерактивті слайд, ҚМЖ, көрнекілік және БЖБ — бір кабинетте.</p>
-      <div class="lp-cta">
-        ${L.some(l => l.f) ? `<button class="btn gold lg" data-scroll="free">${ICON.play} Тегін сабақты көру</button>` : ""}
-        <button class="btn lp-btn-line lg" data-scroll="catalog">${ICON.book} Сыныптар мен сабақтар</button>
-      </div>
-      <p class="lp-micro">${ICON.check} Тегін сабақ тіркелусіз ашылады <span>·</span> ${ICON.check} ҚМЖ Word-та <span>·</span> ${ICON.check} Көрнекілік A4</p>
-    </div>
+  <div class="e">
+  <section id="catalog"><div class="wrap"><h1 class="e-h1">сыныбыңызды <br>таңдаңыз</h1></div>
+    <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><span class="g${g}"><svg viewBox="0 0 300 200" aria-hidden="true">${GRADE_ART[g]}</svg></span><b>${g}-сынып</b></button>`).join("")}</div>
+    <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(() => "<i></i>").join("")}</div>
+    <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
+  </section>
 
-    <div class="wrap lp-stage-w">
-      <div class="lp-stage" id="lpStage">
-        <div class="lp-win">
-          <div class="lp-win-bar"><i></i><i></i><i></i><span class="lp-url">ертең · 5-сынып · Қазақ тілі</span><span class="lp-live"><b></b>3-тоқсан</span></div>
-          <div class="lp-win-body">
-            <aside class="lp-win-side" aria-hidden="true">
-              <small>3-тоқсан · 6-бөлім</small>
-              <div class="on"><b>3.10</b>Зат есімнің мағыналық түрлері</div>
-              <div><b>3.11</b>Жалпы және жалқы есімдер</div>
-              <div><b>3.12</b>Деректі және дерексіз</div>
-              <div><b>3.13</b>Зат есімнің көптелуі</div>
-              <div class="bj"><b>БЖБ</b>6-бөлім бойынша</div>
-            </aside>
-            <div class="lp-win-main">
-              <div class="lp-tabs" role="tablist" aria-label="Сабақ құрамы">
-                <button role="tab" aria-selected="true" data-t="0">Слайд</button><button role="tab" aria-selected="false" data-t="1">ҚМЖ</button><button role="tab" aria-selected="false" data-t="2">Көрнекілік</button><button role="tab" aria-selected="false" data-t="3">БЖБ</button><span class="lp-tab-ink"></span>
-              </div>
-              <div class="lp-panes" aria-hidden="true">
-                <div class="lp-pane on">
-                  <div class="lp-slide">
-                    <div class="lp-slide-top"><span>Жаңа тақырып</span><span class="lp-timer">⏱ 04:59</span></div>
-                    <div class="lp-slide-t">Зат есімнің<br>мағыналық түрлері</div>
-                    <div class="lp-slide-q">Сөздерді топқа бөл:</div>
-                    <div class="lp-words"><span class="a">адам</span><span class="b">кітап</span><span class="a">ұстаз</span><span class="b">қалам</span><span class="c">Алматы</span><span class="b">тақта</span></div>
-                    <div class="lp-bins"><div><i class="a"></i>Кім?</div><div><i class="b"></i>Не?</div><div><i class="c"></i>Жалқы есім</div></div>
-                  </div>
-                </div>
-                <div class="lp-pane">
-                  <div class="lp-doc">
-                    <div class="lp-doc-h"><span class="w">W</span><b>ҚМЖ · 3.10-сабақ</b><small>.docx</small></div>
-                    <div class="lp-doc-r"><span>Оқу мақсаты</span><p>5.4.2.2 зат есімнің мағыналық түрлерін ажырату</p></div>
-                    <div class="lp-doc-r"><span>Бағалау критерийі</span><p>Зат есімді «кім?», «не?» сұрағына қарай топтайды</p></div>
-                    <div class="lp-doc-r"><span>Дескриптор</span><p>— адамды білдіретін сөзді табады<br>— затты білдіретін сөзді табады</p></div>
-                    <div class="lp-doc-r"><span>Саралау</span><p>Деңгейлік тапсырмалар · А / В / С</p></div>
-                  </div>
-                </div>
-                <div class="lp-pane">
-                  <div class="lp-gal">
-                    <div class="g1"><small>Плакат</small><b>Зат есім</b><span>кім? не?</span></div>
-                    <div class="g2"><small>Кесте</small><b>Жалпы · Жалқы</b></div>
-                    <div class="g3"><small>Сурет</small><b>Тірек сызба</b></div>
-                    <div class="g4"><small>Карточка</small><b>Деректі / Дерексіз</b></div>
-                  </div>
-                </div>
-                <div class="lp-pane">
-                  <div class="lp-test">
-                    <div class="lp-test-h"><b>БЖБ №1 · 6-бөлім</b><span>10 балл</span></div>
-                    <p class="q">1. Жалқы есімді белгіле.</p>
-                    <div class="o"><i></i>қала</div><div class="o on"><i></i>Алматы</div><div class="o"><i></i>өзен</div>
-                    <p class="q">2. Сөйлемнен деректі зат есімді тап.</p>
-                    <div class="lp-test-f"><span>Жауап кілті ✓</span><span>Дескриптор ✓</span><span>Word ✓</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="lp-float f1" aria-hidden="true"><b>✓</b>ҚМЖ сабақпен сәйкес</div>
-        <div class="lp-float f2" aria-hidden="true"><span>Дайындыққа</span><b>5 минут</b></div>
-      </div>
+  <section class="wrap e-sec" id="inside"><h2>әр сабақтың ішінде</h2>
+    <div class="e-in">
+      ${demo ? `<button class="e-shot" data-free="${esc(demo.id)}" aria-label="Тегін сабақты ашу: ${esc(demo.t)}"><img src="img/slide.webp" width="1440" height="810" loading="lazy" alt="5-сынып әдебиет сабағының слайды"><span>${ICON.play} тегін ашып көру</span></button>` : ""}
+      <ul>
+        <li><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M24 33v9M15 42h18"/></svg><span><b>слайд</b>тақтада ашасыз</span></li>
+        <li><svg viewBox="0 0 48 48"><path d="M11 5h18l9 9v29H11zM29 5v9h9M18 24h13M18 32h9"/></svg><span><b>ҚМЖ</b>Word файлы</span></li>
+        <li><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="4"/><path d="m6 33 12-12 10 10 5-5 9 8"/><circle cx="32" cy="17" r="3"/></svg><span><b>көрнекілік</b>басып шығарасыз</span></li>
+        <li><svg viewBox="0 0 48 48"><path d="m8 13 4 4 7-8M8 30l4 4 7-8M27 14h14M27 31h14"/></svg><span><b>БЖБ, ТЖБ</b>өзіңіз құрастырасыз</span></li>
+      </ul>
     </div>
   </section>
 
-  ${freeSection(L)}
-  <section class="section dark lp-cat" id="catalog"><div class="wrap">
-    <div class="lp-head"><span class="eyebrow">Сыныптар мен пәндер</span><h2 class="h-sec">Алдымен <em>көріп алыңыз</em></h2><p class="lead">Сыныбыңызды таңдаңыз. Әр пәннің 2 сабағы тегін ашық — тіркелудің қажеті жоқ.</p></div>
-    <div class="gtabs" role="tablist" id="gTabs">${GRADES.map((g, i) => `<button class="gtab" role="tab" aria-selected="${i === 0}" data-g="${g}">${g}-сынып</button>`).join("")}</div>
-    <div class="grid2" id="gCards"></div>
-    <p class="lp-cat-next">Сабақтар ұнады ма? <button class="btn light sm" data-scroll="price">Бағасын көру ${ICON.right}</button></p>
-  </div></section>
-
-  <section class="section" id="inside"><div class="wrap">
-    <div class="lp-head"><span class="eyebrow">Ішінде не бар</span><h2 class="h-sec">Әр сабақ — <em>толық жинақ</em></h2><p class="lead">Материалдар оқулықтың мәтінімен салыстырылып тексерілген. Ашасыз да, сабақ өткізесіз.</p></div>
-    <div class="lp-bento">
-      <article class="bx b-slide"><div class="bx-t"><span class="bx-k">01 · Слайд</span><h3>Интерактивті сабақ</h3><p>Браузерде ашылатын HTML-сабақ: тапсырма, таймер, ойын, кері байланыс. Компьютерге жүктесеңіз — интернетсіз де ашылады.</p></div>
-        <div class="bx-art" aria-hidden="true"><div class="ms"><div class="ms-b"><i></i><i></i><i></i></div><div class="ms-t">Сөзді сәйкестендір</div><div class="ms-g"><span>адам</span><span class="ok">кім?</span><span>кітап</span><span class="ok">не?</span></div><div class="ms-p"><i style="width:62%"></i></div></div></div></article>
-      <article class="bx b-doc"><div class="bx-t"><span class="bx-k">02 · ҚМЖ</span><h3>Word-та дайын жоспар</h3><p>Оқу мақсаты, бағалау критерийі, дескриптор, саралау — сабақпен толық сәйкес.</p></div>
-        <div class="bx-art" aria-hidden="true"><div class="dd"><span class="w">W</span><i></i><i class="s"></i><i></i><i class="s"></i></div></div></article>
-      <article class="bx b-vis"><div class="bx-t"><span class="bx-k">03 · Көрнекілік</span><h3>Тақтаға, баспаға</h3><p>Әр тақырыпқа сурет, плакат, кесте.</p></div>
-        <div class="bx-art" aria-hidden="true"><div class="mo"><i></i><i></i><i></i><i></i></div></div></article>
-      <article class="bx b-bjb"><div class="bx-t"><span class="bx-k">04 · БЖБ / ТЖБ</span><h3>Жиынтық бағалау бірнеше минутта</h3><p>Дайын тапсырмалар банкінен таңдайсыз — дескриптор мен жауап кілті өзі қосылады. Оқушыға Word-пен таратасыз.</p></div>
-        <div class="bx-art" aria-hidden="true"><div class="qb2"><div><b>1</b>Жалқы есімді белгіле<span>2 балл</span></div><div class="on"><b>2</b>Деректі зат есімді тап<span>3 балл</span></div><div><b>3</b>Сөйлем құра<span>5 балл</span></div></div></div></article>
-      <article class="bx b-off"><div class="bx-ic">${ICON.dl}</div><h3>Интернетсіз ашылады</h3><p>Сабақты бір файл етіп жүктеп аласыз.</p></article>
-      <article class="bx b-new"><div class="bx-ic">${ICON.plus}</div><h3>Жаңа сабақтар өзі қосылады</h3><p>Сатып алған пәніңізге жаңа сабақ кабинетте пайда болады.</p></article>
+  <section class="wrap e-sec" id="price"><h2>бағасы</h2>
+    ${PR.length ? `<div class="e-promo"><p><b>жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc((b.title || "").replace(/^Акция · /, "").replace(" · ", ", "))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s></button>`).join("")}</div>` : ""}
+    <div class="e-pr">
+      ${one ? `<article><b>${money(one.price)}</b><p>бір пән</p><button class="btn ghost" data-buy="one">таңдау</button></article>` : ""}
+      ${two ? `<article class="hi"><b>${money(two.price)}</b><p>бір сынып, екі пән</p><button class="btn" data-buy="two">таңдау</button></article>` : ""}
+      ${all ? `<article><b>${money(all.price)}</b><p>5–9-сынып, толық</p><button class="btn ghost" data-pack="${all.id}">таңдау</button></article>` : ""}
     </div>
-  </div></section>
-
-  <section class="lp-metrics"><div class="wrap lp-metrics-g">
-    ${[[ready, "дайын сабақ"], [subjReady, "сынып · пән"], [visN, "көрнекілік"], ["5–11", "сынып"]].filter(m => m[0]).map(m => `<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join("")}
-  </div></section>
-
-  <section class="section lp-cmp-s"><div class="wrap">
-    <div class="lp-head c"><span class="eyebrow">Неге Ертең</span><h2 class="h-sec">Кешкі дайындық — <em>бес минут</em></h2><p class="lead">Сабаққа дайындалуға кететін уақытыңызды отбасыңызға, демалысқа қалдырыңыз.</p></div>
-    <div class="lp-cmp">
-      <div class="lp-cmp-c old"><small>Әдеттегі кеш</small>
-        <ul><li><span>Слайд жасау</span><b>~60 мин</b></li><li><span>ҚМЖ толтыру</span><b>~40 мин</b></li><li><span>Сурет, плакат іздеу</span><b>~30 мин</b></li><li><span>БЖБ құрастыру</span><b>~60 мин</b></li></ul>
-        <div class="tot"><span>Барлығы</span><b>≈ 3 сағат</b></div></div>
-      <div class="lp-cmp-c new"><small>Ертеңмен</small>
-        <ul><li><span>Сабақты ашу</span><b>1 мин</b></li><li><span>ҚМЖ жүктеу</span><b>1 мин</b></li><li><span>Көрнекілікті шығару</span><b>1 мин</b></li><li><span>БЖБ жинау</span><b>2 мин</b></li></ul>
-        <div class="tot"><span>Барлығы</span><b>5 минут</b></div></div>
-    </div>
-  </div></section>
-
-  <section class="section lp-anat-s"><div class="wrap">
-    <div class="lp-head"><span class="eyebrow">Сабақ анатомиясы</span><h2 class="h-sec">45 минуттың <em>әр сәті</em> ойластырылған</h2><p class="lead">Слайд сабақтың барлық кезеңін қамтиды — сізге тек сыныпқа кіру қалады.</p></div>
-    <div class="lp-anat">
-      <div style="--w:2"><b>2′</b><h4>Ұйымдастыру</h4><p>Сәлемдесу, топқа бөлу</p></div>
-      <div style="--w:5"><b>5′</b><h4>Қызығушылықты ояту</h4><p>Сурет, сұрақ, жұмбақ</p></div>
-      <div style="--w:15"><b>15′</b><h4>Жаңа тақырып</h4><p>Ереже, мысал, тірек сызба</p></div>
-      <div style="--w:15"><b>15′</b><h4>Бекіту</h4><p>Деңгейлік тапсырма, ойын</p></div>
-      <div style="--w:8"><b>8′</b><h4>Бағалау · рефлексия</h4><p>Дескриптор, кері байланыс</p></div>
-    </div>
-  </div></section>
-
-  <section class="section" id="price"><div class="wrap">
-    <div class="lp-head"><span class="eyebrow">Баға</span><h2 class="h-sec">Қажет пәндеріңізді <em>белгілеңіз</em></h2><p class="lead">Бір пән — 3–4-тоқсанның барлық сабағы. Бір сыныптың екі пәнін немесе толық пакетті алсаңыз, жеңілдік өзі есептеледі.</p></div>
-    <div class="price-g">
-      <div class="card pick" id="pickBox"></div>
+    <div class="price-g" id="picker">
+      <div class="card pick"><div class="e-gp" id="eGp" role="group" aria-label="сынып">${GRADES.map(g => `<button data-pg="${g}" aria-label="${g}-сынып">${g}</button>`).join("")}</div><div id="pickBox"></div></div>
       <aside class="card cart" id="cartBox" aria-live="polite"></aside>
     </div>
-  </div></section>
+  </section>
 
-  <section class="section lp-steps-s"><div class="wrap">
-    <div class="lp-head c"><span class="eyebrow">Қалай сатып аламын</span><h2 class="h-sec">Төрт қадам — <em>бір күн</em></h2></div>
-    <ol class="lp-steps">
-      <li><span>01</span><h4>Пәнді таңдайсыз</h4><p>Сынып пен пәнді белгілеп, өтінім қалдырасыз.</p></li>
-      <li><span>02</span><h4>Kaspi арқылы төлейсіз</h4><p>Көрсетілген нөмірге аударым жасайсыз.</p></li>
-      <li><span>03</span><h4>Чекті жібересіз</h4><p>Бір батырмамен WhatsApp-қа жібересіз.</p></li>
-      <li><span>04</span><h4>Логин аласыз</h4><p>Тексерілген соң жеке логин мен құпиясөз келеді.</p></li>
-    </ol>
-  </div></section>
-
-  <section class="section" id="faq"><div class="wrap lp-faq">
-    <div class="lp-head"><span class="eyebrow">Сұрақтар</span><h2 class="h-sec">Жиі қойылатын <em>сұрақтар</em></h2><p class="lead">Жауап таппасаңыз, WhatsApp арқылы жазыңыз.</p></div>
-    <div class="faq">
-      <details><summary>Қай оқулықтар бойынша жасалған?</summary><p>Сабақтар Арман-ПВ баспасының оқулықтары мен ҚТЖ бойынша жасалған; кей сыныптарда Атамұра баспасының нұсқасы да бар. Каталогта әр пәннің баспасы көрсетілген.</p></details>
-      <details><summary>Сабақты қалай өткіземін?</summary><p>Кабинетте «Ашу» батырмасын басасыз. Сабақ толық экранда ашылады. Оны компьютерге HTML файл ретінде жүктеп алсаңыз, интернетсіз де ашылады.</p></details>
+  <section class="wrap e-sec" id="faq"><h2>сұрақтар</h2><div class="faq">
+      <details><summary>қай оқулықтар бойынша жасалған?</summary><p>Сабақтар Арман-ПВ баспасының оқулықтары мен ҚТЖ бойынша жасалған; кей сыныптарда Атамұра баспасының нұсқасы да бар. Каталогта әр пәннің баспасы көрсетілген.</p></details>
+      <details><summary>сабақты қалай өткіземін?</summary><p>Кабинетте «Ашу» батырмасын басасыз. Сабақ толық экранда ашылады. Оны компьютерге HTML файл ретінде жүктеп алсаңыз, интернетсіз де ашылады.</p></details>
       <details><summary>ҚМЖ-ны өзгертуге бола ма?</summary><p>Иә. ҚМЖ Word (.docx) форматында беріледі, оны өз сыныбыңызға қарай өңдей аласыз.</p></details>
-      <details><summary>Барлық сабақ бірден дайын ба?</summary><p>Дайын сабақтардың саны каталогта көрсетілген. «Дайындалуда» деген пәндердің сабақтары кезең-кезеңімен қосылады. Пәнді сатып алсаңыз, жаңа сабақтар кабинетіңізде өзі пайда болады.</p></details>
-      <details><summary>Логинді басқа мұғаліммен бөлісуге бола ма?</summary><p>Жоқ. Әр логин бір мұғалімге беріледі. Күдікті кіру байқалса, әкімші аккаунтты уақытша бұғаттауы мүмкін.</p></details>
-      <details><summary>Төлегеннен кейін қанша уақытта ашылады?</summary><p>Әкімші чекті тексерген соң логин мен құпиясөзді WhatsApp арқылы жібереді. Әдетте бұл сол күні орындалады.</p></details>
-    </div>
+      <details><summary>барлық сабақ бірден дайын ба?</summary><p>Дайын сабақтардың саны каталогта көрсетілген. «Дайындалуда» деген пәндердің сабақтары кезең-кезеңімен қосылады. Пәнді сатып алсаңыз, жаңа сабақтар кабинетіңізде өзі пайда болады.</p></details>
+      <details><summary>логинді басқа мұғаліммен бөлісуге бола ма?</summary><p>Жоқ. Әр логин бір мұғалімге беріледі. Күдікті кіру байқалса, әкімші аккаунтты уақытша бұғаттауы мүмкін.</p></details>
+      <details><summary>төлегеннен кейін қанша уақытта ашылады?</summary><p>Әкімші чекті тексерген соң логин мен құпиясөзді WhatsApp арқылы жібереді. Әдетте бұл сол күні орындалады.</p></details>
   </div></section>
-
-  <section class="lp-final"><div class="wrap"><div class="lp-final-c">
-    <div class="lp-glow" aria-hidden="true"></div>
-    <span class="eyebrow">Ертең</span>
-    <h2>Ертеңгі сабаққа<br><em>бүгін дайын болыңыз.</em></h2>
-    <p>Пәнді таңдаңыз — логин сол күні келеді.</p>
-    <div class="lp-cta"><button class="btn gold lg" data-scroll="price">Пакет таңдау ${ICON.right}</button><button class="btn lp-btn-line lg" data-scroll="catalog">Тегін сабақтар</button><button class="btn lp-btn-line lg" data-go="login">Кабинетке кіру</button></div>
-  </div></div></section>
   </div>
   ${footer()}`;
-  // сынып қойындылары
-  const drawGrade = g => {
-    $$("#gTabs .gtab").forEach(b => b.setAttribute("aria-selected", +b.dataset.g === g));
-    $("#gCards").innerHTML = subjProducts().filter(p => p.grade === g).map(subjCard).join("");
-  };
-  $$("#gTabs .gtab").forEach(b => b.onclick = () => drawGrade(+b.dataset.g));
-  drawGrade(5);
-  lpStage();
+  landCards();
   drawPicker(new Set(LS.get("sl-cart") || []));
-  $$("#free [data-free]").forEach(b => b.onclick = () => openFree(PUB.lessons.find(z => z.id === b.dataset.free)));
+  $$("#eGp button").forEach(b => b.onclick = () => { LAND.pg = +b.dataset.pg; landPick(); });
+  main.querySelector(".e").onclick = e => {
+    const f = e.target.closest("[data-free]"); if (f) { openFree(PUB.lessons.find(z => z.id === f.dataset.free)); return; }
+    const k = e.target.closest("[data-pack]"); if (k) { landBuy(prodById(k.dataset.pack).includes); return; }
+    const b = e.target.closest("[data-buy]"); if (!b) return;
+    const cur = landProd();
+    if (b.dataset.buy === "one") { if (cur) landBuy([cur.id]); return; }
+    // екі пәннің жиынтық бағасы бар сынып керек (10–11-сыныпта ондай жиынтық жоқ)
+    const pack = PUB.products.find(p => p.kind === "bundle" && p.includes.length === 2 && cur && p.includes.includes(cur.id));
+    if (pack) landBuy(pack.includes); else { LAND.pg = 9; landPick(); toast("5–9-сыныптың бірін таңдаңыз"); scrollToId("picker"); }
+  };
   if (PUB.offline) toast(PUB.offline, "bad");
 };
 
-/* басты беттегі өнім терезесі: қойындылар өзі ауысады */
-function lpStage() {
-  clearInterval(window._lpT);
-  const st = $("#lpStage"); if (!st) return;
-  const tabs = $$(".lp-tabs [role=tab]", st), panes = $$(".lp-pane", st), ink = $(".lp-tab-ink", st);
-  let cur = 0;
-  const show = i => {
-    cur = i;
-    tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i));
-    panes.forEach((p, k) => p.classList.toggle("on", k === i));
-    const t = tabs[i]; if (ink && t) { ink.style.width = t.offsetWidth + "px"; ink.style.transform = `translateX(${t.offsetLeft}px)`; }
+/* таңдалған сынып, пән, баспа бойынша өнім */
+function landProd() {
+  const ps = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
+  return ps.find(p => (p.pk || "") === LAND.pk) || ps[0];
+}
+/* сынып карталары: сырғытқанда не басқанда астындағы сабақтар ауысады */
+function landCards() {
+  const car = $("#eCar"), cards = $$(".e-card", car);
+  const mark = () => {
+    cards.forEach((c, i) => { const on = +c.dataset.g === LAND.g; c.setAttribute("aria-pressed", on); $("#eDots").children[i].classList.toggle("on", on); });
+    landList();
   };
-  const auto = () => { clearInterval(window._lpT); if (!matchMedia("(prefers-reduced-motion:reduce)").matches) window._lpT = setInterval(() => { if (!document.body.contains(st)) return clearInterval(window._lpT); show((cur + 1) % tabs.length) }, 3800) };
-  tabs.forEach((t, k) => t.onclick = () => { show(k); auto(); });
-  requestAnimationFrame(() => show(0)); auto();
-  // бөлімдер ақырын пайда болады
-  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target) } }), { rootMargin: "0px 0px -8% 0px" });
-    $$(".lp .lp-head, .lp-metrics-g, .lp-cmp-c, .bx, .lp-anat, .lp-steps li, .lp-final-c").forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 70 + "ms"; io.observe(el) });
-  }
-  addEventListener("resize", () => show(cur), { passive: true });
+  const mid = (c, smooth) => car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
+  const near = () => { const m = car.scrollLeft + car.clientWidth / 2; return cards.reduce((a, c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? c : a); };
+  let t; car.onscroll = () => { clearTimeout(t); t = setTimeout(() => { if (!car.isConnected) return; const g = +near().dataset.g; if (g !== LAND.g) { LAND.g = g; mark(); } }, 90); };
+  cards.forEach(c => { c.onclick = () => mid(c, true); c.onfocus = () => { if (c.matches(":focus-visible")) mid(c); }; });
+  mark(); mid(cards[GRADES.indexOf(LAND.g)]);
+}
+function landList() {
+  const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
+  const same = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
+  const L = pubLessons(cur), rows = [...L.filter(l => l.f), ...L.filter(l => !l.f)].slice(0, 5);
+  box.innerHTML = `<div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
+    <div class="e-pub">${same.map(p => `<button data-pk="${esc(p.pk || "")}" aria-pressed="${p === cur}">${esc(p.publisher || "Арман-ПВ")}</button>`).join("")}</div>
+    <div class="e-ls">${rows.map(l => l.f
+      ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>тегін ашу</em></button>`
+      : `<div><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<i>ақылы</i></div>`).join("") || `<div><span></span>сабақтар дайындалуда</div>`}
+      ${L.length ? `<button class="all" data-go="p/${cur.id}"><span></span>барлығы ${L.length} сабақ<i>→</i></button>` : ""}</div>
+    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">сатып алу</button></div>`;
+  $$("[data-s]", box).forEach(b => b.onclick = () => { LAND.s = b.dataset.s; landList(); $(`[data-s="${LAND.s}"]`, box).focus(); });
+  $$("[data-pk]", box).forEach(b => b.onclick = () => { LAND.pk = b.dataset.pk; landList(); $(`[data-pk="${LAND.pk}"]`, box).focus(); });
+}
+/* таңдағыш: бір сыныптың жолдары ғана көрінеді, қалған сыныптардағы белгілер сақталады */
+function landPick() {
+  $$("#pickBox .pick-row").forEach(r => r.hidden = +r.dataset.g !== LAND.pg);
+  $$("#eGp button").forEach(b => { const g = +b.dataset.pg; b.setAttribute("aria-pressed", g === LAND.pg); b.classList.toggle("has", !!$(`#pickBox .pick-row[data-g="${g}"] input:checked`)); });
+}
+function landBuy(ids) {
+  const c = new Set(LS.get("sl-cart") || []); ids.forEach(id => c.add(id)); LAND.pg = prodById(ids[0]).grade || LAND.pg;
+  drawPicker(c); scrollToId("picker");
 }
 
-/* басты бет: барлық сыныптың тегін сабақтары */
-function freeSection(L) {
-  const F = L.filter(l => l.f); if (!F.length) return "";
-  const PUBN = { "": "Арман-ПВ", ata: "Атамұра", "ata-qgb": "Атамұра ҚГБ", "ata-jmb": "Атамұра ЖМБ", qgb: "Арман-ПВ ҚГБ", jmb: "Арман-ПВ ЖМБ" };
-  const rows = GRADES.map(g => {
-    const items = F.filter(l => l.g === g).sort((a, b) => (a.p || "").localeCompare(b.p || "") || b.s.localeCompare(a.s) || a.q - b.q || a.n - b.n);
-    if (!items.length) return "";
-    return `<div class="fr-row"><div class="fr-g">${g}<small>сынып</small></div><div class="fr-items">${items.map(l =>
-      `<button class="fr-it ${l.s}" data-free="${esc(l.id)}"><span class="fr-k">${SUBJ_SHORT[l.s]} · ${PUBN[l.p || ""] || ""}</span><b>${esc(l.t)}</b><i>${ICON.play}</i></button>`).join("")}</div></div>`;
-  }).join("");
-  return `<section class="section lp-free" id="free"><div class="wrap">
-    <div class="lp-head"><span class="eyebrow">Тегін сабақтар</span><h2 class="h-sec">Әр сыныптан <em>ашып көріңіз</em></h2><p class="lead">5–11-сыныптың әр пәнінен 2 сабақ тегін — тіркелусіз, бірден ашылады.</p></div>
-    ${rows}
-  </div></section>
-`;
-}
-
-function subjCard(p) {
-  const g = p.grade, s = p.subject;
-  const L = pubLessons(p), q3 = L.filter(l => l.q === 3).length, q4 = L.filter(l => l.q === 4).length;
-  const vis = (PUB.visual_counts || {})[g + "-" + s + (p.pk ? "-" + p.pk : "")] || 0;
-  const frees = L.filter(l => l.f).slice(0, 2);
-  return `<article class="subj ${s}">
-    <div class="row"><span class="tag ${s}">${SUBJ[s]}</span>${p && p.publisher ? `<span class="tag">${esc(p.publisher)}</span>` : ""}${L.length ? `<span class="tag ok">Дайын</span>` : `<span class="tag warn">Дайындалуда</span>`}</div>
-    <div><h3>${g}-сынып · ${SUBJ[s]}</h3><p class="pub">3–4-тоқсан${vis ? ` · ${vis} көрнекілік` : ""}</p></div>
-    <div class="qbar"><div class="qb ${q3 ? "" : "soon"}"><small>3-тоқсан</small><b>${q3 ? q3 + " сабақ" : "жақында"}</b></div><div class="qb ${q4 ? "" : "soon"}"><small>4-тоқсан</small><b>${q4 ? q4 + " сабақ" : "жақында"}</b></div></div>
-    ${L.length ? `<ul class="lst">${L.slice(0, 8).map(l => `<li${l.f ? ` class="fr" onclick="openFree(PUB.lessons.find(z=>z.id==='${l.id}'))"` : ""}><span>${l.q}.${lessonNo(l)}</span>${esc(l.t)}${l.f ? ` <em class="frt">тегін</em>` : ""}</li>`).join("")}</ul>` : `<p class="muted small">Сабақтар осы пәнге кезең-кезеңімен қосылады.</p>`}
-    <div class="foot">
-      ${frees.map((l, i) => `<button class="btn ${i ? "ghost" : "gold"} sm" onclick="openFree(PUB.lessons.find(z=>z.id==='${l.id}'))">${ICON.play} Тегін сабақ ${frees.length > 1 ? i + 1 : ""}</button>`).join("")}<span class="sp"></span>
-      ${L.length ? `<button class="btn light sm" data-go="p/${p.id}">Барлық тізім</button>` : ""}
-    </div></article>`;
-}
 function addToCart(id) {
   const c = new Set(LS.get("sl-cart") || []); c.add(id); LS.set("sl-cart", [...c]);
-  if ($("#pickBox")) { drawPicker(c); scrollToId("price"); } else { go(""); setTimeout(() => scrollToId("price"), 200); }
+  LAND.pg = (prodById(id) || {}).grade || LAND.pg;
+  if ($("#pickBox")) { drawPicker(c); scrollToId("picker"); } else { go(""); setTimeout(() => scrollToId("picker"), 200); }
 }
 
 function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#cartBox" }, onBuy) {
@@ -508,7 +386,7 @@ function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#
         <span class="t"><b>${SUBJ[s]}</b><small>${own ? "Сізде бар" : (n ? n + " сабақ · " : "дайындалуда · ") + money(p.price)}</small></span></label>`;
     }).join("");
     const pubr = (subjProducts().find(x => x.grade === g && (x.pk || "") === k) || {}).publisher || "";
-    return `<div class="pick-row"><div class="g">${g}\u2011сынып<small>${esc(pubr)}</small></div>${row}</div>`;
+    return `<div class="pick-row" data-g="${g}"><div class="g">${g}\u2011сынып<small>${esc(pubr)}</small></div>${row}</div>`;
   }).join("") + (all && owned.size === 0 ? `<label class="pick-all"><input type="checkbox" id="pkAll" ${allOn ? "checked" : ""}><span class="box">${ICON.check}</span>
       <span><b>${esc(all.title)}</b><small>${esc(all.descr || "")}</small></span><span class="pr"><s>${money(allFull)}</s>${money(Math.min(all.price, quote(new Set(subjIds)).total))}</span></label>` : "");
   const upd = () => {
@@ -532,6 +410,7 @@ function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#
     $$("input[type=checkbox][value]:not(:disabled)", pk).forEach(x => { if (inc.has(x.value)) x.checked = i.checked; });
     upd();
   });
+  if (mount.pick === "#pickBox") { landPick(); pk.addEventListener("change", landPick); }
   upd();
 }
 
@@ -574,16 +453,35 @@ function footer() {
   const st = (PUB && PUB.settings) || {};
   const wa = waLink(st.contact_phone, "Сәлеметсіз бе! Ертең туралы сұрағым бар.");
   return `<footer class="foot"><div class="wrap">
-    <div class="ft-g">
-      <div class="ft-brand"><div class="logo">${$(".logo-word").outerHTML}</div>
-        <p>Қазақ тілі мен әдебиеті мұғалімдеріне арналған дайын сабақтар платформасы.</p></div>
-      <div><b>Бөлімдер</b><a href="#" data-scroll="catalog">Сыныптар</a><a href="#" data-scroll="inside">Ішінде не бар</a><a href="#" data-scroll="price">Баға</a><a href="#" data-scroll="faq">Сұрақтар</a></div>
-      <div><b>Кабинет</b><a href="#login">Кіру</a><a href="#" data-scroll="price">Сатып алу</a></div>
-      <div><b>Байланыс</b>${st.contact_phone ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(fmtPhone(st.contact_phone))}</a>` : "<span>WhatsApp нөмірі жақында қосылады</span>"}${st.contact_text ? `<span>${esc(st.contact_text)}</span>` : ""}</div>
-    </div>
-    <div class="ft-b"><span>© ${new Date().getFullYear()} Ертең</span><span>Материалдарды рұқсатсыз таратуға болмайды.</span></div>
+    <div class="ft-l">${$(".logo-word").outerHTML}<span>© ${new Date().getFullYear()}. Материалдарды рұқсатсыз таратуға болмайды.</span></div>
+    ${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(fmtPhone(st.contact_phone))}</a>` : ""}${st.contact_text ? `<span>${esc(st.contact_text)}</span>` : ""}
   </div></footer>`;
 }
+
+/* ---------- көмек пен профиль (астынан шығатын терезе) ---------- */
+async function helpSheet() {
+  await pub();
+  const wa = waLink(PUB.settings.contact_phone, "Сәлеметсіз бе! Ертең туралы сұрағым бар.");
+  modal(`<div class="mh"><div><h2>көмек керек пе?</h2></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
+    <div class="faq"><details><summary>сабақты қалай ашамын?</summary><p>Сыныпты таңдап, «тегін ашу» деген сабақты басыңыз. Сатып алған сабақтар профильде ашылады.</p></details>
+    <details><summary>қалай сатып аламын?</summary><p>Пәнді таңдап, өтінім қалдырасыз. Kaspi арқылы төлеп, чекті WhatsApp-қа жібересіз. Тексерілген соң логин келеді.</p></details></div>
+    ${wa ? `<a class="btn lg" href="${wa}" target="_blank" rel="noopener">${ICON.wa} WhatsApp-қа жазу</a>` : ""}`, { nofocus: true }).el.classList.add("sheet");
+}
+function profileSheet() {
+  if (S) { go("me"); return; }
+  const m = modal(`<div class="mh"><div><h2>профиль</h2><p class="muted">Сатып алған сабақтарыңыз осында тұрады.</p></div><button class="icon-btn" data-close aria-label="Жабу">${ICON.x}</button></div>
+    <button class="btn lg" data-close data-go="login">кіру</button><button class="btn ghost lg" data-close data-scroll="price">логин алу</button>`, { nofocus: true });
+  m.el.classList.add("sheet");
+}
+$("#helpBtn").onclick = helpSheet;
+$("#tabbar").onclick = e => {
+  const k = (e.target.closest("[data-tab]") || { dataset: {} }).dataset.tab; if (!k) return;
+  if (k === "help") helpSheet();
+  else if (k === "me") profileSheet();
+  else if (k === "price" && S && S.role !== "admin") go("shop");
+  else if (k === "les" && S) go("lib");
+  else { const id = k === "price" ? "price" : "catalog"; if (hash() !== "") { go(""); setTimeout(() => scrollToId(id), 200) } else scrollToId(id); }
+};
 
 /* ---------- пәннің ашық тізімі ---------- */
 ROUTES["p"] = async (main, [key]) => {
@@ -611,14 +509,14 @@ ROUTES["login"] = async (main) => {
   await pub();
   const st = PUB.settings;
   main.innerHTML = `<div class="auth">
-    <div class="auth-side"><span class="eyebrow">Мұғалім кабинеті</span><h2>Сабақтарыңыз бір жерде</h2><p>Сатып алған пәндеріңіздің слайдтары, ҚМЖ-сы, көрнекіліктері және БЖБ құрастырғыш.</p>
+    <div class="auth-side"><span class="eyebrow">Мұғалім кабинеті</span><h2>сабақтарыңыз бір жерде</h2><p>Сатып алған пәндеріңіздің слайдтары, ҚМЖ-сы, көрнекіліктері және БЖБ құрастырғыш.</p>
       <ul><li><i>1</i>Сабақты бір батырмамен ашасыз</li><li><i>2</i>HTML мен ҚМЖ-ны жүктеп аласыз</li><li><i>3</i>БЖБ мен ТЖБ-ны Word-қа шығарасыз</li></ul></div>
     <div class="auth-main"><form class="auth-box" id="lf" autocomplete="on">
-      <h1>Кіру</h1><p class="muted" style="margin-bottom:22px">Логин мен құпиясөзді төлемнен кейін әкімші береді.</p>
+      <h1>кіру</h1><p class="muted" style="margin-bottom:22px">Логин мен құпиясөзді төлемнен кейін әкімші береді.</p>
       <div id="lErr"></div>
       <label class="field"><span>Логин</span><input class="inp" id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="field"><span>Құпиясөз</span><input class="inp" id="lPass" type="password" autocomplete="current-password" required></label>
-      <button class="btn lg" style="width:100%;margin-top:6px" id="lBtn">Кіру</button>
+      <button class="btn lg" style="width:100%;margin-top:6px" id="lBtn">кіру</button>
       <p class="muted small" style="margin-top:18px;text-align:center">Аккаунтыңыз жоқ па? <button type="button" class="link" data-scroll="price">Пәнді таңдап, өтінім қалдырыңыз</button></p>
       ${st.contact_phone ? `<p class="muted small" style="text-align:center;margin-top:6px">Құпиясөзді ұмыттыңыз ба? <a class="link" href="${waLink(st.contact_phone, "Сәлеметсіз бе! Ертең құпиясөзімді ұмытып қалдым.")}" target="_blank" rel="noopener">Әкімшіге жазыңыз</a></p>` : ""}
     </form></div></div>`;
