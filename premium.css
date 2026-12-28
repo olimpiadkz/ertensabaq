@@ -1,6 +1,6 @@
 /* Ертең — көрініс (v3). app.css-тің үстінен қосылады.
    Тіл: логотиптегідей бір қалыңдықтағы, ұшы дөңгелек сызық; ақ бет; көкшіл жасыл мен шабдалы.
-   Қаріп: Nunito. Басты бет «e-» кластарымен құрылған. */
+   Қаріп: Onest. Басты бет «e-» кластарымен құрылған. */
 :root{
   --bg:#fff; --paper:#fff; --ink:#1c3634; --ink2:#3d5451; --mut:#566b67; --line:#dde6e3; --line2:#bccbc7;
   --navy:#1f6b66; --navy2:#185450; --gold:#e58a5a; --gold2:#a84f20; --sky:#f4f8f7;
@@ -8,14 +8,15 @@
   --soft:#f4f8f7; --peach:#fdeee4;
   --r2:28px; --sh:0 8px 24px -16px rgba(28,54,52,.25); --sh2:0 24px 60px -24px rgba(28,54,52,.4);
 }
-body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600}
+body{font-family:Onest,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500}
 h1,h2,h3,h4{letter-spacing:-.015em}
 #main:focus,#main:focus-visible{outline:none}
 [hidden]{display:none!important}
 
 /* батырмалар */
 .btn,.btn.sm,.btn.xs,.btn.lg{border-radius:99px}
-.btn{font-weight:700}
+.btn{font-weight:600}
+.faq summary,.ltit,.chk .t b{font-weight:600}
 .btn:hover{box-shadow:none}
 .btn.gold,.btn.ok{background:var(--navy);color:#fff}
 .btn.gold:hover,.btn.ok:hover{background:var(--navy2);box-shadow:none}
@@ -37,8 +38,8 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 
 /* ---------- басты бет ---------- */
 .e{overflow-x:clip}
-.e-h1{font-size:clamp(23px,3.4vw,44px);font-weight:700;padding:18px 0 14px}
-.e h2{font-size:clamp(25px,3vw,40px);font-weight:700;margin-bottom:24px}
+.e-h1{font-size:clamp(23px,3.4vw,44px);font-weight:600;letter-spacing:-.02em;padding:18px 0 14px}
+.e h2{font-size:clamp(25px,3vw,40px);font-weight:600;letter-spacing:-.02em;margin-bottom:24px}
 .e-sec{padding-top:clamp(72px,8vw,110px)}
 .e-car{position:relative;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px calc(50vw - 130px) 30px}
 .e-car::-webkit-scrollbar{display:none}
@@ -47,7 +48,7 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-card[aria-pressed=true] img{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--navy)}
 .e-card:focus-visible{outline-offset:8px;border-radius:22px}
 .e-card b{display:block;padding-top:14px;font-size:19px;font-weight:600;color:var(--mut)}
-.e-card[aria-pressed=true] b{font-weight:800;color:var(--navy)}
+.e-card[aria-pressed=true] b{font-weight:700;color:var(--navy)}
 .e-pan{margin:0 auto}
 .e-pan button{border:0;background:none;text-align:left}
 .e-seg,.e-pub{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -62,7 +63,7 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-ls button:hover{color:var(--navy)}
 .e-ls .all{border:0!important;color:var(--navy);font-weight:700}
 .e-buy{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px}
-.e-buy b{font-size:38px;font-weight:800;color:var(--navy);white-space:nowrap}
+.e-buy b{font-size:38px;font-weight:700;color:var(--navy);white-space:nowrap}
 .e-pan .btn{background:var(--navy)}
 .e-pan{scroll-margin:90px 0 20px}
 .e-two{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:start}
@@ -83,7 +84,7 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-smp .free{grid-row:2/4}
 .e-smp .fk img,.e-smp .fv img{border:2px solid var(--line)}
 .e-smp span{display:block;margin-top:10px;color:var(--mut);font-size:17px}
-.e-smp b{margin-right:10px;font-weight:800;font-size:20px;color:var(--ink)}
+.e-smp b{margin-right:10px;font-weight:700;font-size:20px;color:var(--ink)}
 .e-smp button:hover b{color:var(--navy)}
 .e-note{font-size:19px;color:var(--ink2)}
 .e-promo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px 32px;margin-bottom:24px;border:2px solid var(--gold);border-radius:28px}
@@ -92,19 +93,19 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .e-promo button{flex:1 1 240px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;text-align:left;padding:14px 22px;border:0;border-radius:22px;background:var(--peach)}
 .e-promo button:hover{background:#fbe2d3}
 .e-promo button span{grid-column:1/-1}
-.e-promo button b{font-size:26px;font-weight:800;color:var(--navy)}
+.e-promo button b{font-size:26px;font-weight:700;color:var(--navy)}
 .e-promo s{color:var(--mut)}
 .e-pr{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:24px}
 .e-pr article{padding:34px;border-radius:32px;background:var(--soft)}
 .e-pr .hi{background:var(--peach)}
-.e-pr b{font-size:42px;font-weight:800;color:var(--navy);white-space:nowrap}
+.e-pr b{font-size:42px;font-weight:700;color:var(--navy);white-space:nowrap}
 .e-pr p{margin:6px 0 22px;font-size:19px;color:var(--ink2)}
 .e-pr .btn{font-size:17px;padding:14px 28px}
 
 /* таңдағыш пен себет */
 .card{box-shadow:none;border:2px solid var(--line);border-radius:32px}
 .e-gp{display:flex;gap:8px;padding:20px 20px 10px;overflow-x:auto;scrollbar-width:none}
-.e-gp button{position:relative;flex:1 0 46px;height:50px;border:0;border-radius:16px;background:var(--soft);font-weight:800;font-size:19px}
+.e-gp button{position:relative;flex:1 0 46px;height:50px;border:0;border-radius:16px;background:var(--soft);font-weight:700;font-size:19px}
 .e-gp button[aria-pressed=true]{background:var(--navy);color:#fff}
 .e-gp .has::after{content:"";position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
 #pickBox .promo-box{display:none}
@@ -113,10 +114,10 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .pick-all small,.pick-all .pr s{color:#d5e8e5}
 .pick-all .pr{color:#fff;flex:none}
 .cart{top:96px}
-.cart-tot b{font-size:34px;font-weight:800}
+.cart-tot b{font-size:34px;font-weight:700}
 .promo-box{margin:16px 20px 6px;border-radius:22px;padding:18px;background:var(--peach)}
 .promo-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.promo-tag{font-weight:800;font-size:16px}
+.promo-tag{font-weight:700;font-size:16px}
 .promo-left{font-size:14px;color:var(--ink2)}
 .promo-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .promo-c{position:relative;display:flex;gap:12px;align-items:center;cursor:pointer;background:#fff;border:2px solid transparent;border-radius:18px;padding:12px 14px}
@@ -129,7 +130,7 @@ h1,h2,h3,h4{letter-spacing:-.015em}
 .promo-c input:focus-visible ~ .box{outline:3px solid var(--gold);outline-offset:2px}
 .promo-c .pt{flex:1;display:flex;flex-direction:column;min-width:0}
 .promo-c .pt small{font-size:13px;color:var(--mut)}
-.promo-c .pr{display:flex;flex-direction:column;align-items:flex-end;font-weight:800;font-size:19px;white-space:nowrap}
+.promo-c .pr{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:19px;white-space:nowrap}
 .promo-c .pr s{font-size:13px;color:var(--mut)}
 
 /* сұрақтар */
@@ -191,7 +192,7 @@ footer.foot a{color:var(--navy);font-weight:700}
   .tabbar{position:fixed;inset:auto 0 0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
   .tabbar button{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:5px 0;font-size:12.5px;color:var(--mut)}
   .tabbar svg{width:24px;height:24px}
-  .tabbar [aria-current]{color:var(--navy);font-weight:800}
+  .tabbar [aria-current]{color:var(--navy);font-weight:700}
   #toastRoot{bottom:96px}
   .e-h1{padding:8px 0 6px}
   .e-car{gap:16px;padding:8px calc(50vw - 84px) 22px}
