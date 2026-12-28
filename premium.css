@@ -184,6 +184,18 @@ footer.foot a{color:var(--navy);font-weight:700}
 .vbar .t small{color:#b9d2ce}
 .modal-bg{background:rgba(18,43,41,.5)}
 
+/* теория: видео карталары */
+.teo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px 24px}
+.teo button{padding:0;border:0;background:none;text-align:left;max-width:420px}
+.teo span{position:relative;display:block}
+.teo img{display:block;width:100%;height:auto;border-radius:22px}
+.teo small{position:absolute;right:12px;bottom:12px;padding:3px 10px;border-radius:99px;background:#fff;color:var(--ink);font-size:14px;font-weight:600}
+.teo b{display:block;padding-top:12px;font-size:20px;font-weight:600}
+.teo button:hover b{color:var(--navy)}
+.teo button:focus-visible{outline-offset:6px;border-radius:22px}
+.teo-f{display:grid;place-items:center;background:#122b29}
+.viewer .teo-f iframe{width:min(100%,calc((100dvh - 70px)*16/9));height:auto;aspect-ratio:16/9;border:0}
+
 @media (max-width:760px){
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   .logo-word{height:35px}
