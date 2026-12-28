@@ -257,6 +257,7 @@ ROUTES[""] = async (main) => {
   <div class="e">
   <section id="catalog"><div class="wrap"><h1 class="e-h1">Сыныбыңызды таңдаңыз</h1></div>
     <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><img src="img/s/c${g}.webp" width="640" height="480" alt=""><b>${g}-сынып</b></button>`).join("")}</div>
+    <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(g => `<button tabindex="-1" data-g="${g}">${g}</button>`).join("")}</div>
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
   </section>
 
@@ -338,13 +339,21 @@ function landCards() {
   const car = $("#eCar"), cards = $$(".e-card", car);
   const mark = () => {
     cards.forEach(c => c.setAttribute("aria-pressed", +c.dataset.g === LAND.g));
+    $$("#eDots button").forEach(d => d.classList.toggle("on", +d.dataset.g === LAND.g));
     landList();
   };
   const mid = (c, smooth) => car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
   const near = () => { const m = car.scrollLeft + car.clientWidth / 2; return cards.reduce((a, c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? c : a); };
   let t; car.onscroll = () => { clearTimeout(t); t = setTimeout(() => { if (!car.isConnected) return; const g = +near().dataset.g; if (g !== LAND.g) { LAND.g = g; mark(); } }, 90); };
   cards.forEach(c => { c.onclick = () => { LAND.g = +c.dataset.g; mark(); mid(c, true); setTimeout(() => $("#free").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }), 420); }; c.onfocus = () => { if (c.matches(":focus-visible")) mid(c); }; });
+  $$("#eDots button").forEach(d => d.onclick = () => cards[GRADES.indexOf(+d.dataset.g)].click());
   mark(); mid(cards[GRADES.indexOf(LAND.g)]);
+  /* телефонда бір рет сәл жылжып, сырғитынын көрсетеді */
+  if (car.scrollWidth > car.clientWidth + 10 && !matchMedia("(prefers-reduced-motion:reduce)").matches && !LS.get("sl-nudge")) {
+    LS.set("sl-nudge", 1);
+    setTimeout(() => { if (!car.isConnected) return; const x = car.scrollLeft; car.style.scrollSnapType = "none"; car.scrollTo({ left: x + 110, behavior: "smooth" });
+      setTimeout(() => { car.scrollTo({ left: x, behavior: "smooth" }); setTimeout(() => car.style.scrollSnapType = "", 600); }, 650); }, 900);
+  }
 }
 function landList() {
   const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
