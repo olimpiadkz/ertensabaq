@@ -118,7 +118,7 @@ function modal(html, opts = {}) {
   document.addEventListener("keydown", onk);
   $("#modalRoot").appendChild(bg);
   $$("[data-close]", bg).forEach(b => b.onclick = close);
-  const f = $("input,select,textarea,button.btn", bg); if (f && !opts.nofocus) setTimeout(() => f.focus(), 30);
+  const f = $("input,select,textarea,button.btn", bg); if (f && !opts.nofocus) setTimeout(() => { if (!bg.contains(document.activeElement)) f.focus(); }, 30);
   return { el: bg, close };
 }
 function confirmBox(text, okText = "Иә", danger) {
@@ -378,9 +378,9 @@ function addToCart(id) {
 function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#cartBox" }, onBuy) {
   const pk = $(mount.pick), ct = $(mount.cart); if (!pk) return;
   const all = PUB.products.find(p => p.id === "b-all");
-  const subjIds = subjProducts().map(p => p.id);
-  const allFull = subjIds.reduce((a, id) => a + prodById(id).price, 0);
-  const allOn = subjIds.filter(id => !owned.has(id)).every(id => sel.has(id)) && subjIds.some(id => !owned.has(id));
+  const packIds = all ? all.includes.filter(id => prodById(id)) : []; // «Толық пакет» тек өз құрамын белгілейді
+  const allFull = packIds.reduce((a, id) => a + prodById(id).price, 0);
+  const allOn = packIds.length > 0 && packIds.every(id => sel.has(id));
   const rows = []; for (const g of GRADES) for (const k of [...new Set(subjProducts().filter(p => p.grade === g).map(p => p.pk || ""))]) rows.push([g, k]);
   const PR = promos().filter(b => !b.includes.some(id => owned.has(id)));
   const promoHtml = PR.length ? `<div class="promo-box"><div class="promo-h"><span class="promo-tag">🎁 Жаңа жыл акциясы</span><span class="promo-left">${promoUntil(PR[0])}ға дейін · ${daysLeft(PR[0])} күн қалды</span></div>
@@ -398,7 +398,7 @@ function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#
     const pubr = (subjProducts().find(x => x.grade === g && (x.pk || "") === k) || {}).publisher || "";
     return `<div class="pick-row" data-g="${g}"><div class="g">${g}\u2011сынып<small>${esc(pubr)}</small></div>${row}</div>`;
   }).join("") + (all && owned.size === 0 ? `<label class="pick-all"><input type="checkbox" id="pkAll" ${allOn ? "checked" : ""}><span class="box">${ICON.check}</span>
-      <span><b>${esc(all.title)}</b><small>${esc(all.descr || "")}</small></span><span class="pr"><s>${money(allFull)}</s>${money(Math.min(all.price, quote(new Set(subjIds)).total))}</span></label>` : "");
+      <span><b>${esc(all.title)}</b><small>${esc(all.descr || "")}</small></span><span class="pr"><s>${money(allFull)}</s>${money(Math.min(all.price, quote(new Set(packIds)).total))}</span></label>` : "");
   const upd = () => {
     const cur = new Set($$("input[type=checkbox][value]:checked:not(:disabled)", pk).map(i => i.value));
     LS.set("sl-cart", [...cur]);
@@ -408,13 +408,13 @@ function drawPicker(sel, owned = new Set(), mount = { pick: "#pickBox", cart: "#
       <div class="cart-save">${q.save > 0 ? "Үнемдеуіңіз: " + money(q.save) : ""}</div>
       <button class="btn gold lg" id="ctGo" ${q.items.length ? "" : "disabled"}>${ICON.cart} Өтінім қалдыру</button>
       <p class="note">Төлем Kaspi аударымымен. Логинді төлем тексерілген соң аласыз.</p>`;
-    const pa = $("#pkAll", pk); if (pa) pa.checked = subjIds.every(id => cur.has(id));
+    const pa = $("#pkAll", pk); if (pa) pa.checked = packIds.every(id => cur.has(id));
     $$("[data-promo]", pk).forEach(i => { i.checked = prodById(i.dataset.promo).includes.every(id => cur.has(id)); });
     $("#ctGo", ct).onclick = () => (onBuy || buyModal)(q);
   };
   $$("input[type=checkbox][value]", pk).forEach(i => i.onchange = upd);
   const pa = $("#pkAll", pk);
-  if (pa) pa.onchange = () => { $$("input[type=checkbox][value]:not(:disabled)", pk).forEach(i => i.checked = pa.checked); upd(); };
+  if (pa) pa.onchange = () => { const on = pa.checked; $$("input[type=checkbox][value]:not(:disabled)", pk).forEach(i => { if (packIds.includes(i.value)) i.checked = on; }); upd(); };
   $$("[data-promo]", pk).forEach(i => i.onchange = () => {
     const inc = new Set(prodById(i.dataset.promo).includes);
     $$("input[type=checkbox][value]:not(:disabled)", pk).forEach(x => { if (inc.has(x.value)) x.checked = i.checked; });
