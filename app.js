@@ -238,7 +238,12 @@ async function route() {
   if (head === "admin" && S.role !== "admin") { go("lib"); return; }
   try { await fn(main, rest); }
   catch (e) { main.innerHTML = `<div class="wrap section"><div class="empty"><h3>Бет ашылмады</h3><p>${esc(e.message)}</p><button class="btn" data-go="">Басты бетке</button></div></div>`; }
-  if (!h.startsWith("v/")) main.focus({ preventScroll: true });
+  if (h.startsWith("v/")) return;
+  // басқа бетке өткенде басынан ашылады; кабинеттегі қойындылар мен слайдтан қайту орнын сақтайды
+  const pg = head === "p" ? h : head;
+  if (route.pg !== undefined && route.pg !== pg) scrollTo({ top: 0, behavior: "instant" });
+  route.pg = pg;
+  main.focus({ preventScroll: true });
 }
 
 /* ================= БАСТЫ БЕТ ================= */
@@ -255,7 +260,6 @@ const GRADE_ART = {
 const LAND = { g: 9, s: "ad", pk: null, pg: 9 };
 ROUTES[""] = async (main) => {
   await pub();
-  const L = PUB.lessons, demo = L.find(l => l.f && l.id === "g5-ad-3-01") || L.find(l => l.f);
   const all = prodById("b-all"), two = PUB.products.find(p => p.kind === "bundle" && p.includes.length === 2), one = subjProducts()[0];
   const PR = promos();
   main.innerHTML = `
@@ -266,16 +270,9 @@ ROUTES[""] = async (main) => {
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
   </section>
 
-  <section class="wrap e-sec" id="inside"><h2>әр сабақтың ішінде</h2>
-    <div class="e-in">
-      ${demo ? `<button class="e-shot" data-free="${esc(demo.id)}" aria-label="Тегін сабақты ашу: ${esc(demo.t)}"><img src="img/slide.webp" width="1440" height="810" loading="lazy" alt="5-сынып әдебиет сабағының слайды"><span>${ICON.play} тегін ашып көру</span></button>` : ""}
-      <ul>
-        <li><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M24 33v9M15 42h18"/></svg><span><b>слайд</b>тақтада ашасыз</span></li>
-        <li><svg viewBox="0 0 48 48"><path d="M11 5h18l9 9v29H11zM29 5v9h9M18 24h13M18 32h9"/></svg><span><b>ҚМЖ</b>Word файлы</span></li>
-        <li><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="4"/><path d="m6 33 12-12 10 10 5-5 9 8"/><circle cx="32" cy="17" r="3"/></svg><span><b>көрнекілік</b>басып шығарасыз</span></li>
-        <li><svg viewBox="0 0 48 48"><path d="m8 13 4 4 7-8M8 30l4 4 7-8M27 14h14M27 31h14"/></svg><span><b>БЖБ, ТЖБ</b>өзіңіз құрастырасыз</span></li>
-      </ul>
-    </div>
+  <section class="wrap e-sec" id="inside"><h2>әр сабақта дайын</h2>
+    ${["g9-kt-ata", "g11-ad-ata-jmb"].map(landSample).join("")}
+    <p class="e-note">БЖБ мен ТЖБ-ны кабинетте өзіңіз құрастырып, Word-қа шығарасыз.</p>
   </section>
 
   <section class="wrap e-sec" id="price"><h2>бағасы</h2>
@@ -305,7 +302,7 @@ ROUTES[""] = async (main) => {
   drawPicker(new Set(LS.get("sl-cart") || []));
   $$("#eGp button").forEach(b => b.onclick = () => { LAND.pg = +b.dataset.pg; landPick(); });
   main.querySelector(".e").onclick = e => {
-    const f = e.target.closest("[data-free]"); if (f) { openFree(PUB.lessons.find(z => z.id === f.dataset.free)); return; }
+    if (freeClick(e)) return;
     const k = e.target.closest("[data-pack]"); if (k) { landBuy(prodById(k.dataset.pack).includes); return; }
     const b = e.target.closest("[data-buy]"); if (!b) return;
     const cur = landProd();
@@ -316,6 +313,30 @@ ROUTES[""] = async (main) => {
   };
   if (PUB.offline) toast(PUB.offline, "bad");
 };
+
+/* тегін сабақтың үш бөлігі: слайд пен көрнекілік ашылады, ҚМЖ жүктеледі */
+function freeClick(e) {
+  const b = e.target.closest("[data-free],[data-fk],[data-fv]"); if (!b) return false;
+  const d = b.dataset, l = PUB.lessons.find(z => z.id === (d.free || d.fk || d.fv));
+  if (d.free) openFree(l);
+  else if (d.fk) downloadFile(l.fk, "ҚМЖ_" + lessonFileName(l, "docx"));
+  else openViewer({ ...l, html: l.fv, free: true, isVis: true, fk: null, fv: null }, []);
+  return true;
+}
+const freeOf = p => pubLessons(p).find(l => l.f);
+/* басты беттегі үлгі: бір сабақтың слайды, ҚМЖ-сы, көрнекілігі */
+function landSample(id) {
+  const p = prodById(id), l = p && freeOf(p); if (!l) return "";
+  const it = (k, img, name, note, w, h) => `<button class="${k}" data-${k}="${esc(l.id)}"><img src="img/s/${img}.webp" width="${w}" height="${h}" loading="lazy" alt=""><span><b>${name}</b>${note}</span></button>`;
+  return `<div class="e-smp"><h3>${p.grade}-сынып, ${SUBJ[p.subject].toLowerCase()}</h3>
+    ${it("free", id, "слайд", "тақтада ашасыз", 1040, 585)}${l.fk ? it("fk", id + "-k", "ҚМЖ", "Word файлы", 800, 480) : ""}${l.fv ? it("fv", id + "-v", "көрнекілік", "басып шығарасыз", 800, 480) : ""}</div>`;
+}
+/* сынып ішіндегі мұқаба слайд */
+function coverHtml(p) {
+  const l = freeOf(p); if (!l) return "";
+  return `<div class="e-cov"><button data-free="${esc(l.id)}" aria-label="Тегін сабақты ашу: ${esc(l.t)}"><img src="img/s/${p.id}.webp" width="1040" height="585" alt="${esc(l.t)}" onerror="this.closest('.e-cov').remove()"><i>${ICON.play}</i></button>
+    <p><button data-free="${esc(l.id)}">слайд</button>${l.fk ? `<button data-fk="${esc(l.id)}">ҚМЖ</button>` : ""}${l.fv ? `<button data-fv="${esc(l.id)}">көрнекілік</button>` : ""}<span>тегін үлгі</span></p></div>`;
+}
 
 /* таңдалған сынып, пән, баспа бойынша өнім */
 function landProd() {
@@ -332,20 +353,20 @@ function landCards() {
   const mid = (c, smooth) => car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant" });
   const near = () => { const m = car.scrollLeft + car.clientWidth / 2; return cards.reduce((a, c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? c : a); };
   let t; car.onscroll = () => { clearTimeout(t); t = setTimeout(() => { if (!car.isConnected) return; const g = +near().dataset.g; if (g !== LAND.g) { LAND.g = g; mark(); } }, 90); };
-  cards.forEach(c => { c.onclick = () => mid(c, true); c.onfocus = () => { if (c.matches(":focus-visible")) mid(c); }; });
+  cards.forEach(c => { c.onclick = () => { LAND.g = +c.dataset.g; mark(); mid(c, true); setTimeout(() => $("#free").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }), 420); }; c.onfocus = () => { if (c.matches(":focus-visible")) mid(c); }; });
   mark(); mid(cards[GRADES.indexOf(LAND.g)]);
 }
 function landList() {
   const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
   const same = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
   const L = pubLessons(cur), rows = [...L.filter(l => l.f), ...L.filter(l => !l.f)].slice(0, 5);
-  box.innerHTML = `<div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
+  box.innerHTML = `<h3 class="e-gt">${LAND.g}-сынып</h3><div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "әдебиет" : "қазақ тілі"}</button>`).join("")}</div>
     <div class="e-pub">${same.map(p => `<button data-pk="${esc(p.pk || "")}" aria-pressed="${p === cur}">${esc(p.publisher || "Арман-ПВ")}</button>`).join("")}</div>
-    <div class="e-ls">${rows.map(l => l.f
+    <div class="e-two">${coverHtml(cur)}<div><div class="e-ls">${rows.map(l => l.f
       ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>тегін ашу</em></button>`
       : `<div><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<i>ақылы</i></div>`).join("") || `<div><span></span>сабақтар дайындалуда</div>`}
       ${L.length ? `<button class="all" data-go="p/${cur.id}"><span></span>барлығы ${L.length} сабақ<i>→</i></button>` : ""}</div>
-    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">сатып алу</button></div>`;
+    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">сатып алу</button></div></div></div>`;
   $$("[data-s]", box).forEach(b => b.onclick = () => { LAND.s = b.dataset.s; landList(); $(`[data-s="${LAND.s}"]`, box).focus(); });
   $$("[data-pk]", box).forEach(b => b.onclick = () => { LAND.pk = b.dataset.pk; landList(); $(`[data-pk="${LAND.pk}"]`, box).focus(); });
 }
@@ -495,12 +516,14 @@ ROUTES["p"] = async (main, [key]) => {
     <div class="page-h" style="margin-top:18px"><div><div class="row"><span class="tag ${s}">${SUBJ[s]}</span>${p.publisher ? `<span class="tag">${esc(p.publisher)}</span>` : ""}</div>
       <h1 style="margin-top:10px">${G}-сынып · ${SUBJ[s]}</h1><p>3–4-тоқсан · ${L.length} сабақ · әр сабақта слайд пен ҚМЖ</p></div><span class="sp"></span>
       <div class="row"><b style="font-size:24px;color:var(--navy)">${money(p.price)}</b><button class="btn gold" onclick="addToCart('${p.id}')">${ICON.cart} Таңдау</button></div></div>
+    <div class="e-pcov">${coverHtml(p)}</div>
     ${byQ.map(x => `<div class="sec-h"><h3>${x.q}-тоқсан</h3></div><div class="ls">${x.ls.map(l => `
       <div class="lrow ${s} ${l.k !== "lesson" ? "bjb" : ""}"><div class="lnum">${esc(lessonNo(l))}</div>
         <div><div class="ltit">${esc(l.t)}</div><div class="lmeta">${l.sec ? `<span class="tag">${esc(l.sec.slice(0, 60))}</span>` : ""}${l.m ? `<span class="tag">ҚМЖ</span>` : ""}${l.v ? `<span class="tag gold">${l.v} көрнекілік</span>` : ""}</div></div>
         <div class="lact">${l.f ? `<button class="btn sm ok" onclick="openFree(PUB.lessons.find(z=>z.id==='${l.id}'))">${ICON.play} Тегін көру</button>` : `<span class="tag">${ICON.lock.replace("<svg", '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"')} Сатып алғанда ашылады</span>`}</div>
       </div>`).join("")}</div>`).join("") || `<div class="empty"><h3>Сабақтар дайындалуда</h3></div>`}
   </div>${footer()}`;
+  $(".e-pcov", main).onclick = freeClick;
 };
 
 /* ================= КІРУ ================= */
