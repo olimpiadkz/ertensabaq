@@ -255,11 +255,6 @@ footer.foot .ft-nav a:hover{color:var(--navy)}
   .e-note b{font-size:17px}
   .e-note p{font-size:15.5px}
   .e-cta .btn{flex:1 1 100%;justify-content:center}
-  .e-pan .e-deal{padding:14px 16px}
-  .e-deal span{grid-column:1/-1}
-  .e-deal i{grid-row:2/4}
-  .e-deal b{font-size:16px}
-  .e-deal i{padding:8px 12px;font-size:14px}
   .e-smp .free{grid-column:1/-1;grid-row:auto}
   .e-smp .fk img,.e-smp .fv img{border-radius:16px}
   .e-smp .fk b,.e-smp .fv b{display:block}
@@ -311,3 +306,4 @@ footer.foot .ft-nav a:hover{color:var(--navy)}
   .vrot span{font-size:22px;flex:none}
   .vrot b{margin-left:auto;color:var(--mut);flex:none}
 }
+@media (max-width:760px){.e-pan .e-deal{padding:14px 16px}.e-deal span{grid-column:1/-1}.e-deal b{font-size:16px}.e-deal i{grid-row:2/4;padding:8px 12px;font-size:14px}}
