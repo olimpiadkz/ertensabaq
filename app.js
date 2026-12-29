@@ -255,7 +255,7 @@ ROUTES[""] = async (main) => {
   const allIds = all ? all.includes.filter(id => prodById(id)) : [], allFull = allIds.reduce((a, id) => a + prodById(id).price, 0), allNow = all ? Math.min(all.price, quote(new Set(allIds)).total) : 0;
   main.innerHTML = `
   <div class="e">
-  <section id="catalog"><div class="wrap"><div class="e-hero"><h1>Қазақ тілі мен әдебиетінің дайын сабақтары</h1><p>5–11-сынып · Арман-ПВ, Атамұра · әр сабақта интерактивті слайд, ҚМЖ (Word) және көрнекілік</p></div><h2 class="e-h1">Сыныбыңызды таңдаңыз</h2></div>
+  <section id="catalog"><div class="wrap"><div class="e-hero"><h1>Қазақ тілі мен әдебиетінің дайын сабақтары</h1><p>5–11-сынып · Арман-ПВ, Атамұра · әр сабақта интерактивті слайд, ҚМЖ (Word) және көрнекілік</p><div class="e-cta"><button class="btn lg" data-scroll="free">${ICON.play} Тегін сабақты көру</button>${PR.length ? `<button class="btn ghost lg" data-scroll="price">🎁 Акция: ${money(Math.min(...PR.map(b => b.price)))}-ден</button>` : `<button class="btn ghost lg" data-scroll="price">Бағасы</button>`}</div></div><h2 class="e-h1">Сыныбыңызды таңдаңыз</h2></div>
     <div class="e-car" id="eCar" role="group" aria-label="сынып">${GRADES.map(g => `<button class="e-card" data-g="${g}" aria-pressed="false"><img src="img/s/c${g}.webp" width="640" height="480" alt=""><b>${g}-сынып</b></button>`).join("")}</div>
     <div class="e-dots" id="eDots" aria-hidden="true">${GRADES.map(g => `<button tabindex="-1" data-g="${g}">${g}</button>`).join("")}</div>
     <div class="wrap"><div class="e-pan" id="free" aria-live="polite"></div></div>
@@ -263,11 +263,11 @@ ROUTES[""] = async (main) => {
 
   <section class="wrap e-sec" id="inside"><h2>Әр сабақта дайын</h2>
     ${["g9-kt-ata", "g11-ad-ata-jmb"].map(landSample).join("")}
-    <p class="e-note">БЖБ мен ТЖБ-ны кабинетте өзіңіз құрастырып, Word-қа шығарасыз.</p>
+    <div class="e-note"><i>✓</i><div><b>БЖБ мен ТЖБ құрастырғыш</b><p>Тапсырмаларды кабинетте өзіңіз таңдап, дайын Word файлына шығарасыз.</p></div><button class="btn" data-scroll="free">Тегін сабақты ашу</button></div>
   </section>
 
   <section class="wrap e-sec" id="price"><h2>Бағасы</h2>
-    ${PR.length ? `<div class="e-promo"><p><b>Жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc((b.title || "").replace(/^Акция · /, "").replace(" · ", ", "))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s></button>`).join("")}</div>` : ""}
+    ${PR.length ? `<div class="e-promo"><p><b>Жаңа жыл акциясы</b>${promoUntil(PR[0])}ға дейін, ${daysLeft(PR[0])} күн қалды</p>${PR.map(b => `<button data-pack="${b.id}"><span>${esc(promoName(b))}</span><b>${money(b.price)}</b><s>${money(b.includes.reduce((a, id) => a + prodById(id).price, 0))}</s><em>Таңдау →</em></button>`).join("")}</div>` : ""}
     <div class="e-pr"${PR.length ? " hidden" : ""}>
       ${one ? `<article><b>${money(one.price)}</b><p>Бір пән</p><button class="btn ghost" data-buy="one">Таңдау</button></article>` : ""}
       ${two ? `<article class="hi"><b>${money(two.price)}</b><p>Бір сынып, екі пән</p><button class="btn" data-buy="two">Таңдау</button></article>` : ""}
@@ -316,6 +316,7 @@ function freeClick(e) {
 }
 const freeOf = p => pubLessons(p).find(l => l.f);
 /* басты беттегі үлгі: бір сабақтың слайды, ҚМЖ-сы, көрнекілігі */
+function promoName(b) { return (b.title || "").replace(/^Акция · /, "").replace(" · ", ", "); }
 function landSample(id) {
   const p = prodById(id), l = p && freeOf(p); if (!l) return "";
   const it = (k, img, name, note, w, h) => `<button class="${k}" data-${k}="${esc(l.id)}"><img src="img/s/${img}.webp" width="${w}" height="${h}" loading="lazy" alt=""><span><b>${name}</b>${note}</span></button>`;
@@ -359,13 +360,20 @@ function landList() {
   const box = $("#free"), cur = landProd(); if (!cur) { box.innerHTML = ""; return; }
   const same = subjProducts().filter(p => p.grade === LAND.g && p.subject === LAND.s);
   const L = pubLessons(cur), rows = [...L.filter(l => l.f), ...L.filter(l => !l.f)].slice(0, 5);
+  const deal = promos().filter(b => b.includes.includes(cur.id)).sort((a, b) => a.price - b.price)[0];
+  /* тізімде қайталанатын басы (автор, шығарма) бірінші жолдан кейін солғын көрінеді */
+  let pre = rows.length > 2 ? rows[0].t : "";
+  for (const l of rows) while (pre && !l.t.startsWith(pre)) pre = pre.slice(0, -1);
+  pre = pre.replace(/\S*$/, ""); if (pre.trim().split(/\s+/).length < 2) pre = "";
+  const tt = (l, i) => i && pre ? `<small>${esc(pre)}</small>${esc(l.t.slice(pre.length))}` : esc(l.t);
   box.innerHTML = `<div class="e-seg">${["ad", "kt"].map(s => `<button data-s="${s}" aria-pressed="${s === LAND.s}">${s === "ad" ? "Әдебиет" : "Қазақ тілі"}</button>`).join("")}</div>
     <div class="e-pub">${same.map(p => `<button data-pk="${esc(p.pk || "")}" aria-pressed="${p === cur}">${esc(p.publisher || "Арман-ПВ")}</button>`).join("")}</div>
-    <div class="e-two">${coverHtml(cur)}<div><div class="e-ls">${rows.map(l => l.f
-      ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<em>Тегін ашу</em></button>`
-      : `<div><span>${l.q}.${esc(lessonNo(l))}</span>${esc(l.t)}<i>Ақылы</i></div>`).join("") || `<div><span></span>Сабақтар дайындалуда</div>`}
+    <div class="e-two">${coverHtml(cur)}<div><div class="e-ls">${rows.map((l, i) => l.f
+      ? `<button data-free="${esc(l.id)}"><span>${l.q}.${esc(lessonNo(l))}</span><p>${tt(l, i)}</p><em>Тегін ашу</em></button>`
+      : `<div><span>${l.q}.${esc(lessonNo(l))}</span><p>${tt(l, i)}</p><i>Ақылы</i></div>`).join("") || `<div><span></span>Сабақтар дайындалуда</div>`}
       ${L.length ? `<button class="all" data-go="p/${cur.id}"><span></span>Барлығы ${L.length} сабақ<i>→</i></button>` : ""}</div>
-    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg" data-buy="one">Сатып алу</button></div></div></div>`;
+    <div class="e-buy"><b>${money(cur.price)}</b><button class="btn lg${deal ? " ghost" : ""}" data-buy="one">Сатып алу</button></div>
+    ${deal ? `<button class="e-deal" data-pack="${deal.id}"><span>🎁 Жаңа жыл акциясы · ${daysLeft(deal)} күн қалды</span><b>${esc(promoName(deal))}: барлық пән ${money(deal.price)}</b><i>Таңдау →</i></button>` : ""}</div></div>`;
   $$("[data-s]", box).forEach(b => b.onclick = () => { LAND.s = b.dataset.s; landList(); $(`[data-s="${LAND.s}"]`, box).focus(); });
   $$("[data-pk]", box).forEach(b => b.onclick = () => { LAND.pk = b.dataset.pk; landList(); $(`[data-pk="${LAND.pk}"]`, box).focus(); });
 }
@@ -473,8 +481,10 @@ function footer() {
   const st = (PUB && PUB.settings) || {};
   const wa = waLink(st.contact_phone, "Сәлеметсіз бе! Ертең туралы сұрағым бар.");
   return `<footer class="foot"><div class="wrap">
-    <div class="ft-l">${$(".logo-word").outerHTML}<span>© ${new Date().getFullYear()}. Материалдарды рұқсатсыз таратуға болмайды.</span></div>
-    ${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(fmtPhone(st.contact_phone))}</a>` : ""}${st.contact_text ? `<span>${esc(st.contact_text)}</span>` : ""}
+    <div class="ft-l">${$(".logo-word").outerHTML}<span>Қазақ тілі мен әдебиетінің дайын сабақтары · 5–11-сынып</span></div>
+    <nav class="ft-nav"><a href="#" data-scroll="catalog">Сабақтар</a><a href="#" data-scroll="price">Баға</a><a href="#" data-scroll="faq">Сұрақтар</a><a href="#login">Кіру</a></nav>
+    <div class="ft-r">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(fmtPhone(st.contact_phone))}</a>` : ""}${st.contact_text ? `<span>${esc(st.contact_text)}</span>` : ""}</div>
+    <p class="ft-c">© ${new Date().getFullYear()} Ертең. Материалдарды рұқсатсыз таратуға болмайды.</p>
   </div></footer>`;
 }
 
