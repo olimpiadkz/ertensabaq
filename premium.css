@@ -307,3 +307,21 @@ footer.foot .ft-nav a:hover{color:var(--navy)}
   .vrot b{margin-left:auto;color:var(--mut);flex:none}
 }
 @media (max-width:760px){.e-pan .e-deal{padding:14px 16px}.e-deal span{grid-column:1/-1}.e-deal b{font-size:16px}.e-deal i{grid-row:2/4;padding:8px 12px;font-size:14px}}
+
+/* ҚТЖ беті */
+.ktp-pg{padding-top:clamp(36px,5vw,64px);padding-bottom:64px}
+.kt-h h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0 0 12px;color:var(--navy)}
+.kt-h p{max-width:760px;color:#4d5f5b;font-size:17px;line-height:1.55;margin:0 0 24px}
+.kt-g{margin-bottom:24px}
+.kt-l{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:40px}
+.kt-col h3{margin:0 0 12px}
+.kt-it{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border:1px solid #e3ebe9;border-radius:18px;background:#fff;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.kt-it:hover{border-color:var(--navy);box-shadow:0 6px 18px rgba(16,50,45,.08)}
+.kt-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#2b579a;color:#fff;font-weight:800}
+.kt-t{flex:1;display:flex;flex-direction:column;gap:3px}
+.kt-t b{color:var(--navy);font-size:16px}.kt-t small{color:#6a7b77;font-size:13.5px}
+.kt-dl{flex:none;font-weight:700;color:var(--navy);font-size:14px}
+.e-note.kt-n{margin-top:16px}
+.e-note a.btn{text-decoration:none}
+@media (max-width:760px){.kt-l{grid-template-columns:1fr;gap:18px}.kt-it{padding:14px}.kt-dl{font-size:13px}}
+.kt-g{padding:0 0 4px;max-width:620px}
