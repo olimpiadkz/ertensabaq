@@ -264,6 +264,7 @@ ROUTES[""] = async (main) => {
   <section class="wrap e-sec" id="inside"><h2>Әр сабақта дайын</h2>
     ${["g9-kt-ata", "g11-ad-ata-jmb"].map(landSample).join("")}
     <div class="e-note"><i>✓</i><div><b>БЖБ мен ТЖБ құрастырғыш</b><p>Тапсырмаларды кабинетте өзіңіз таңдап, дайын Word файлына шығарасыз.</p></div><button class="btn" data-scroll="free">Тегін сабақты ашу</button></div>
+    <div class="e-note kt-n"><i>📅</i><div><b>ҚТЖ тегін</b><p>Сабақтар жасалған күнтізбелік-тақырыптық жоспарларды Word форматында жүктеп алыңыз: 5–11-сынып, екі баспа.</p></div><a class="btn ghost" href="#ktp">ҚТЖ-ны ашу</a></div>
   </section>
 
   <section class="wrap e-sec" id="price"><h2>Бағасы</h2>
@@ -482,11 +483,35 @@ function footer() {
   const wa = waLink(st.contact_phone, "Сәлеметсіз бе! Ертең туралы сұрағым бар.");
   return `<footer class="foot"><div class="wrap">
     <div class="ft-l">${$(".logo-word").outerHTML}<span>Қазақ тілі мен әдебиетінің дайын сабақтары · 5–11-сынып</span></div>
-    <nav class="ft-nav"><a href="#" data-scroll="catalog">Сабақтар</a><a href="#" data-scroll="price">Баға</a><a href="#" data-scroll="faq">Сұрақтар</a><a href="#login">Кіру</a></nav>
+    <nav class="ft-nav"><a href="#" data-scroll="catalog">Сабақтар</a><a href="#" data-scroll="price">Баға</a><a href="#" data-scroll="faq">Сұрақтар</a><a href="#ktp">ҚТЖ (тегін)</a><a href="#login">Кіру</a></nav>
     <div class="ft-r">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(fmtPhone(st.contact_phone))}</a>` : ""}${st.contact_text ? `<span>${esc(st.contact_text)}</span>` : ""}</div>
     <p class="ft-c">© ${new Date().getFullYear()} Ертең. Материалдарды рұқсатсыз таратуға болмайды.</p>
   </div></footer>`;
 }
+
+/* ================= ҚТЖ (тегін) ================= */
+const KTP = [{"g":5,"s":"kt","p":"arm","d":"","f":"g5-kt-arm","n":"ҚТЖ_5-сынып_Қазақ_тілі_Арман-ПВ_3-4-тоқсан.docx","h":54},{"g":5,"s":"kt","p":"ata","d":"","f":"g5-kt-ata","n":"ҚТЖ_5-сынып_Қазақ_тілі_Атамұра_3-4-тоқсан.docx","h":54},{"g":5,"s":"ad","p":"arm","d":"","f":"g5-ad-arm","n":"ҚТЖ_5-сынып_Қазақ_әдебиеті_Арман-ПВ_3-4-тоқсан.docx","h":36},{"g":5,"s":"ad","p":"ata","d":"","f":"g5-ad-ata","n":"ҚТЖ_5-сынып_Қазақ_әдебиеті_Атамұра_3-4-тоқсан.docx","h":36},{"g":6,"s":"kt","p":"arm","d":"","f":"g6-kt-arm","n":"ҚТЖ_6-сынып_Қазақ_тілі_Арман-ПВ_3-4-тоқсан.docx","h":55},{"g":6,"s":"kt","p":"ata","d":"","f":"g6-kt-ata","n":"ҚТЖ_6-сынып_Қазақ_тілі_Атамұра_3-4-тоқсан.docx","h":54},{"g":6,"s":"ad","p":"arm","d":"","f":"g6-ad-arm","n":"ҚТЖ_6-сынып_Қазақ_әдебиеті_Арман-ПВ_3-4-тоқсан.docx","h":36},{"g":6,"s":"ad","p":"ata","d":"","f":"g6-ad-ata","n":"ҚТЖ_6-сынып_Қазақ_әдебиеті_Атамұра_3-4-тоқсан.docx","h":36},{"g":7,"s":"kt","p":"arm","d":"","f":"g7-kt-arm","n":"ҚТЖ_7-сынып_Қазақ_тілі_Арман-ПВ_3-4-тоқсан.docx","h":54},{"g":7,"s":"kt","p":"ata","d":"","f":"g7-kt-ata","n":"ҚТЖ_7-сынып_Қазақ_тілі_Атамұра_3-4-тоқсан.docx","h":54},{"g":7,"s":"ad","p":"arm","d":"","f":"g7-ad-arm","n":"ҚТЖ_7-сынып_Қазақ_әдебиеті_Арман-ПВ_3-4-тоқсан.docx","h":36},{"g":7,"s":"ad","p":"ata","d":"","f":"g7-ad-ata","n":"ҚТЖ_7-сынып_Қазақ_әдебиеті_Атамұра_3-4-тоқсан.docx","h":36},{"g":8,"s":"kt","p":"arm","d":"","f":"g8-kt-arm","n":"ҚТЖ_8-сынып_Қазақ_тілі_Арман-ПВ_3-4-тоқсан.docx","h":36},{"g":8,"s":"kt","p":"ata","d":"","f":"g8-kt-ata","n":"ҚТЖ_8-сынып_Қазақ_тілі_Атамұра_3-4-тоқсан.docx","h":36},{"g":8,"s":"ad","p":"arm","d":"","f":"g8-ad-arm","n":"ҚТЖ_8-сынып_Қазақ_әдебиеті_Арман-ПВ_3-4-тоқсан.docx","h":54},{"g":8,"s":"ad","p":"ata","d":"","f":"g8-ad-ata","n":"ҚТЖ_8-сынып_Қазақ_әдебиеті_Атамұра_3-4-тоқсан.docx","h":54},{"g":9,"s":"kt","p":"arm","d":"","f":"g9-kt-arm","n":"ҚТЖ_9-сынып_Қазақ_тілі_Арман-ПВ_3-4-тоқсан.docx","h":36},{"g":9,"s":"kt","p":"ata","d":"","f":"g9-kt-ata","n":"ҚТЖ_9-сынып_Қазақ_тілі_Атамұра_3-4-тоқсан.docx","h":36},{"g":9,"s":"ad","p":"arm","d":"","f":"g9-ad-arm","n":"ҚТЖ_9-сынып_Қазақ_әдебиеті_Арман-ПВ_3-4-тоқсан.docx","h":53},{"g":9,"s":"ad","p":"ata","d":"","f":"g9-ad-ata","n":"ҚТЖ_9-сынып_Қазақ_әдебиеті_Атамұра_3-4-тоқсан.docx","h":54},{"g":10,"s":"kt","p":"arm","d":"ЖМБ","f":"g10-kt-arm-jmb","n":"ҚТЖ_10-сынып_Қазақ_тілі_Арман-ПВ_ЖМБ_3-4-тоқсан.docx","h":19},{"g":10,"s":"kt","p":"arm","d":"ҚГБ","f":"g10-kt-arm-qgb","n":"ҚТЖ_10-сынып_Қазақ_тілі_Арман-ПВ_ҚГБ_3-4-тоқсан.docx","h":54},{"g":10,"s":"kt","p":"ata","d":"ЖМБ","f":"g10-kt-ata-jmb","n":"ҚТЖ_10-сынып_Қазақ_тілі_Атамұра_ЖМБ_3-4-тоқсан.docx","h":19},{"g":10,"s":"kt","p":"ata","d":"ҚГБ","f":"g10-kt-ata-qgb","n":"ҚТЖ_10-сынып_Қазақ_тілі_Атамұра_ҚГБ_3-4-тоқсан.docx","h":44},{"g":10,"s":"ad","p":"arm","d":"ЖМБ","f":"g10-ad-arm-jmb","n":"ҚТЖ_10-сынып_Қазақ_әдебиеті_Арман-ПВ_ЖМБ_3-4-тоқсан.docx","h":35},{"g":10,"s":"ad","p":"arm","d":"ҚГБ","f":"g10-ad-arm-qgb","n":"ҚТЖ_10-сынып_Қазақ_әдебиеті_Арман-ПВ_ҚГБ_3-4-тоқсан.docx","h":54},{"g":10,"s":"ad","p":"ata","d":"ЖМБ","f":"g10-ad-ata-jmb","n":"ҚТЖ_10-сынып_Қазақ_әдебиеті_Атамұра_ЖМБ_3-4-тоқсан.docx","h":37},{"g":10,"s":"ad","p":"ata","d":"ҚГБ","f":"g10-ad-ata-qgb","n":"ҚТЖ_10-сынып_Қазақ_әдебиеті_Атамұра_ҚГБ_3-4-тоқсан.docx","h":54},{"g":11,"s":"kt","p":"arm","d":"ЖМБ","f":"g11-kt-arm-jmb","n":"ҚТЖ_11-сынып_Қазақ_тілі_Арман-ПВ_ЖМБ_3-4-тоқсан.docx","h":18},{"g":11,"s":"kt","p":"arm","d":"ҚГБ","f":"g11-kt-arm-qgb","n":"ҚТЖ_11-сынып_Қазақ_тілі_Арман-ПВ_ҚГБ_3-4-тоқсан.docx","h":36},{"g":11,"s":"kt","p":"ata","d":"ЖМБ","f":"g11-kt-ata-jmb","n":"ҚТЖ_11-сынып_Қазақ_тілі_Атамұра_ЖМБ_3-4-тоқсан.docx","h":19},{"g":11,"s":"kt","p":"ata","d":"ҚГБ","f":"g11-kt-ata-qgb","n":"ҚТЖ_11-сынып_Қазақ_тілі_Атамұра_ҚГБ_3-4-тоқсан.docx","h":37},{"g":11,"s":"ad","p":"arm","d":"ЖМБ","f":"g11-ad-arm-jmb","n":"ҚТЖ_11-сынып_Қазақ_әдебиеті_Арман-ПВ_ЖМБ_3-4-тоқсан.docx","h":35},{"g":11,"s":"ad","p":"arm","d":"ҚГБ","f":"g11-ad-arm-qgb","n":"ҚТЖ_11-сынып_Қазақ_әдебиеті_Арман-ПВ_ҚГБ_3-4-тоқсан.docx","h":46},{"g":11,"s":"ad","p":"ata","d":"ЖМБ","f":"g11-ad-ata-jmb","n":"ҚТЖ_11-сынып_Қазақ_әдебиеті_Атамұра_ЖМБ_3-4-тоқсан.docx","h":35},{"g":11,"s":"ad","p":"ata","d":"ҚГБ","f":"g11-ad-ata-qgb","n":"ҚТЖ_11-сынып_Қазақ_әдебиеті_Атамұра_ҚГБ_3-4-тоқсан.docx","h":54}];
+const KTP_ST = { g: 5 };
+ROUTES["ktp"] = async (main, [gg]) => {
+  await pub();
+  if (+gg >= 5 && +gg <= 11) KTP_ST.g = +gg;
+  const draw = () => {
+    const g = KTP_ST.g, L = KTP.filter(k => k.g === g);
+    $("#ktpL", main).innerHTML = ["kt", "ad"].map(s => `<div class="kt-col"><h3><span class="tag ${s}">${SUBJ[s]}</span></h3>${L.filter(k => k.s === s).map(k => `
+      <button class="kt-it" data-ktp="${k.f}"><span class="kt-ic">W</span><span class="kt-t"><b>${k.p === "ata" ? "Атамұра" : "Арман-ПВ"}${k.d ? ` · ${k.d}` : ""}</b><small>${g}-сынып · 3–4-тоқсан · ${k.h} сағат</small></span><span class="kt-dl">Жүктеу ↓</span></button>`).join("")}</div>`).join("");
+    $$("#ktpG button", main).forEach(b => b.setAttribute("aria-pressed", +b.dataset.g === g));
+  };
+  main.innerHTML = `<div class="e"><section class="wrap ktp-pg"><div class="kt-h">
+    <h1>Күнтізбелік-тақырыптық жоспар (ҚТЖ)</h1>
+    <p>Сайттағы сабақтар осы жоспарлар бойынша жасалған: бөлімдер, тақырыптар, оқу мақсаттары, БЖБ мен ТЖБ орындары ҚМЖ-мен бірдей. Word форматында, тегін.</p></div>
+    <div class="e-gp kt-g" id="ktpG" role="group" aria-label="сынып">${GRADES.map(g => `<button data-g="${g}" aria-label="${g}-сынып">${g}</button>`).join("")}</div>
+    <div class="kt-l" id="ktpL"></div>
+    <div class="e-note"><i>✓</i><div><b>Жоспардағы әр сабақ дайын</b><p>Интерактивті слайд, ҚМЖ және көрнекілік. Тегін сабақпен танысып көріңіз.</p></div><button class="btn" data-scroll="free">Тегін сабақты ашу</button></div>
+  </section></div>${footer()}`;
+  draw();
+  $("#ktpG", main).onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; KTP_ST.g = +b.dataset.g; history.replaceState(null, "", "#ktp/" + KTP_ST.g); draw(); };
+  $("#ktpL", main).onclick = e => { const b = e.target.closest("[data-ktp]"); if (!b) return; const k = KTP.find(x => x.f === b.dataset.ktp); downloadFile("ktp/" + k.f + ".docx", k.n); };
+};
 
 /* ---------- көмек пен профиль (астынан шығатын терезе) ---------- */
 async function helpSheet() {
